@@ -1,0 +1,16 @@
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.log
+*.pcap
+*.pcapng
+*.har
+*.exe
+*.msi
+node_modules/
+dist/
+out/
+.DS_Store
+Thumbs.db
