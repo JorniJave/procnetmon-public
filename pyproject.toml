@@ -1,0 +1,12 @@
+[project]
+name = "procnetmon"
+version = "1.0.0"
+description = "Windows TCP and UDP connection monitor"
+readme = "README.md"
+requires-python = ">=3.10"
+
+[project.gui-scripts]
+procnetmon = "procnetmon.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["procnetmon"]

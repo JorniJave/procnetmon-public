@@ -14,3 +14,8 @@ dist/
 out/
 .DS_Store
 Thumbs.db
+__pycache__/
+*.py[cod]
+.venv/
+build/
+*.egg-info/
