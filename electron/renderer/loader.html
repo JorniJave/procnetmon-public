@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:" />
+  <title>ProcNetMon</title>
+  <style>
+    /* Liquid glass (dense) + unslop: opaque Electron shell, frosted panels, quiet chrome */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --deep: #0c0e14;
+      --ink: #12151e;
+      --text: #111827;
+      --text-2: #3d4656;
+      --muted: #5c6678;
+      --side-text: #f2f4f8;
+      --side-muted: #a7b0c2;
+      --accent: #c9922a;
+      --accent-ink: #1a1408;
+      --green: #1f8a5b;
+      --red: #c43c3c;
+      --radius-shell: 28px;
+      --radius-panel: 16px;
+      --radius-ctrl: 10px;
+      --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      --font-mono: "Cascadia Mono", "Consolas", ui-monospace, monospace;
+      --blur: blur(36px) saturate(1.4);
+    }
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      line-height: 1.4;
+      font-weight: 400;
+      color: var(--text);
+      background: transparent; /* no square mat — HWND is clear around the card */
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+    .stage {
+      height: 100%;
+      padding: 24px;
+      display: flex;
+      background: transparent;
+    }
+    .shell {
+      position: relative;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      flex: 1;
+      min-height: 0;
+      border-radius: var(--radius-shell);
+      overflow: hidden;
+      isolation: isolate;
+      /* Self-contained glass (atmosphere inside) — readable without desktop blur */
+      background: rgba(232, 238, 246, 0.72);
+      -webkit-backdrop-filter: var(--blur);
+      backdrop-filter: var(--blur);
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.75),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+        0 12px 28px rgba(8, 12, 20, 0.28),
+        0 32px 64px rgba(8, 12, 20, 0.32);
+    }
+    /* Color + grain UNDER the frosted panes — blur has something to frost */
+    .atmosphere {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(55% 45% at 18% 30%, rgba(140, 175, 255, 0.55) 0%, transparent 60%),
+        radial-gradient(50% 40% at 78% 20%, rgba(255, 255, 255, 0.45) 0%, transparent 55%),
+        radial-gradient(60% 50% at 70% 80%, rgba(90, 120, 170, 0.5) 0%, transparent 60%),
+        radial-gradient(40% 35% at 30% 85%, rgba(200, 160, 90, 0.22) 0%, transparent 55%),
+        linear-gradient(135deg, #c8d2e0 0%, #9aabbf 45%, #7d8ea3 100%);
+    }
+    .atmosphere::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.18;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 180px 180px;
+      mix-blend-mode: soft-light;
+    }
+    .shell::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      border-radius: inherit;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, transparent 22%, transparent 78%, rgba(255, 255, 255, 0.08) 100%);
+    }
+    .side {
+      position: relative;
+      z-index: 1;
+      background: rgba(14, 18, 28, 0.55);
+      -webkit-backdrop-filter: blur(48px) saturate(1.45);
+      backdrop-filter: blur(48px) saturate(1.45);
+      color: var(--side-text);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 16px;
+      border-right: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.06);
+      -webkit-app-region: drag;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+      -webkit-app-region: no-drag;
+    }
+    .logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--hair-dark);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex: 0 0 auto;
+    }
+    .logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: inherit;
+      display: block;
+    }
+    .brand strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+    .brand span { font-size: 11px; color: var(--side-muted); }
+    .sec-label {
+      font-size: 11px;
+      letter-spacing: 0.02em;
+      color: var(--side-muted);
+      margin: 0 4px 8px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-height: 36px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      -webkit-app-region: no-drag;
+    }
+    .nav-item .mark {
+      width: 6px;
+      height: 6px;
+      margin-top: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex: 0 0 auto;
+    }
+    .nav-item div {
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.3;
+      min-width: 0;
+    }
+    .nav-item small {
+      display: block;
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--side-muted);
+      font-weight: 400;
+    }
+    .side-foot {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 4px;
+      -webkit-app-region: no-drag;
+    }
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--hair-dark);
+      display: grid;
+      place-items: center;
+      font-size: 9px;
+      font-weight: 500;
+      color: var(--side-muted);
+      font-family: var(--font-mono);
+      flex: 0 0 auto;
+    }
+    .side-foot .name { font-size: 12px; font-weight: 500; }
+    .side-foot .sub { font-size: 11px; color: var(--side-muted); }
+    .main {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: rgba(255, 255, 255, 0.28);
+      -webkit-backdrop-filter: blur(40px) saturate(1.35);
+      backdrop-filter: blur(40px) saturate(1.35);
+    }
+    .top {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px 0 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.22);
+      -webkit-app-region: drag;
+    }
+    .top-links {
+      display: flex;
+      gap: 16px;
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .win-btns {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      -webkit-app-region: no-drag;
+    }
+    .win-btns button {
+      width: 28px;
+      height: 24px;
+      border: 1px solid var(--hair);
+      border-radius: 6px;
+      padding: 0;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.55);
+      color: var(--text-2);
+      font-size: 12px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+    .win-btns button:hover { background: rgba(255, 255, 255, 0.9); }
+    .win-btns button:focus-visible {
+      outline: 2px solid rgba(201, 146, 42, 0.45);
+      outline-offset: 1px;
+    }
+    .win-btns .close:hover {
+      background: rgba(232, 180, 180, 0.85);
+      border-color: rgba(208, 144, 144, 0.7);
+      color: #6a1f1f;
+    }
+    .content {
+      flex: 1;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .banner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.42);
+      -webkit-backdrop-filter: blur(24px) saturate(1.3);
+      backdrop-filter: blur(24px) saturate(1.3);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      color: var(--text-2);
+      font-size: 12px;
+    }
+    .banner .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex: 0 0 auto;
+    }
+    .banner.ok .dot { background: var(--green); }
+    .banner.warn .dot { background: var(--accent); }
+    .banner.busy .dot {
+      background: var(--accent);
+      animation: pulse 1.1s ease infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .update-box {
+      display: none;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(201, 146, 42, 0.35);
+      background: rgba(255, 248, 232, 0.88);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      color: var(--text);
+    }
+    .update-box.show { display: block; }
+    .update-box strong {
+      color: #8a6410;
+      font-weight: 500;
+      font-size: 13px;
+    }
+    .update-box p {
+      margin-top: 4px;
+      color: var(--text-2);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .progress {
+      display: none;
+      height: 4px;
+      border-radius: 2px;
+      background: rgba(17, 24, 39, 0.08);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress.show { display: block; }
+    .progress > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 120ms linear;
+    }
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 0;
+    }
+    .hero img {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid rgba(17, 24, 39, 0.1);
+      background: rgba(255, 255, 255, 0.55);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      flex: 0 0 auto;
+      display: block;
+    }
+    .hero h1 {
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--text);
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+    .meta {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+      background: rgba(255, 255, 255, 0.4);
+      -webkit-backdrop-filter: blur(28px) saturate(1.35);
+      backdrop-filter: blur(28px) saturate(1.35);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: var(--radius-panel);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        0 10px 28px rgba(20, 28, 40, 0.12);
+      overflow: auto;
+      -webkit-app-region: no-drag;
+    }
+    .meta-row {
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      align-items: center;
+      gap: 12px;
+      min-height: 32px;
+      padding: 4px 14px;
+      font-size: 12px;
+      border-bottom: 1px solid var(--hair);
+    }
+    .meta-row:last-child { border-bottom: 0; }
+    .meta-row .lbl { color: var(--muted); }
+    .meta-row .val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--text);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .meta-row input {
+      width: 88px;
+      height: 28px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--hair);
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--text);
+      padding: 0 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      transition: border-color 120ms ease, background-color 120ms ease;
+    }
+    .meta-row input:hover { background: rgba(255, 255, 255, 0.92); }
+    .meta-row input:focus {
+      border-color: rgba(201, 146, 42, 0.55);
+      background: #fff;
+      box-shadow: 0 0 0 2px rgba(201, 146, 42, 0.18);
+    }
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-2);
+    }
+    .foot {
+      margin-top: auto;
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 4px;
+      -webkit-app-region: no-drag;
+    }
+    .sys {
+      color: var(--muted);
+      font-size: 11px;
+      font-family: var(--font-mono);
+      max-width: 280px;
+      line-height: 1.35;
+      min-width: 0;
+    }
+    #btnLaunch {
+      flex: 0 0 auto;
+      height: 36px;
+      min-width: 168px;
+      max-width: 220px;
+      padding: 0 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      background: #1a1e28;
+      color: #f4f5f8;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0;
+      line-height: 36px;
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      vertical-align: middle;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: background-color 120ms ease, transform 80ms ease;
+    }
+    #btnLaunch:hover:not(:disabled) { background: #242936; }
+    #btnLaunch:active:not(:disabled) { transform: scale(0.98); }
+    #btnLaunch:focus-visible {
+      outline: 2px solid rgba(201, 146, 42, 0.5);
+      outline-offset: 2px;
+    }
+    #btnLaunch:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    #btnLaunch .play {
+      font-size: 10px;
+      line-height: 1;
+      flex: 0 0 auto;
+      width: 12px;
+      height: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+      padding: 0;
+    }
+    #btnLabel {
+      display: inline-flex;
+      align-items: center;
+      height: 36px;
+      line-height: 36px;
+      margin: 0;
+      padding: 0;
+      transform: none;
+      position: static;
+    }
+    .spin {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(244, 245, 248, 0.3);
+      border-top-color: #f4f5f8;
+      animation: spin 0.7s linear infinite;
+      display: none;
+      flex: 0 0 auto;
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    #btnLaunch.busy .spin { display: inline-block; }
+    #btnLaunch.busy .play { display: none; }
+    #btnLaunch.update {
+      background: var(--accent);
+      border-color: rgba(168, 120, 32, 0.55);
+      color: var(--accent-ink);
+      min-width: 188px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+    #btnLaunch.update:hover:not(:disabled) {
+      background: #d4a03a;
+    }
+    #btnLaunch.update .spin {
+      border-color: rgba(26, 20, 8, 0.28);
+      border-top-color: var(--accent-ink);
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="shell">
+      <div class="atmosphere" aria-hidden="true"></div>
+      <aside class="side">
+        <div class="brand">
+          <div class="logo"><img src="icon.png" alt="" /></div>
+          <div>
+            <strong>ProcNetMon</strong>
+            <span>network lab</span>
+          </div>
+        </div>
+        <div class="sec-label">Инструмент</div>
+        <div class="nav-item">
+          <span class="mark" aria-hidden="true"></span>
+          <div>ProcNetMon<small>MITM · sniff · Web Lab</small></div>
+        </div>
+        <div class="side-foot">
+          <div class="avatar">PN</div>
+          <div>
+            <div class="name">Local</div>
+            <div class="sub">offline</div>
+          </div>
+        </div>
+      </aside>
+      <section class="main">
+        <div class="top">
+          <div class="top-links">
+            <span id="linkApi">API :8765</span>
+            <span id="linkProxy">proxy :8888</span>
+          </div>
+          <div class="win-btns">
+            <button type="button" id="btnMin" title="Свернуть" aria-label="Свернуть">─</button>
+            <button type="button" class="close" id="btnClose" title="Закрыть" aria-label="Закрыть">×</button>
+          </div>
+        </div>
+        <div class="content">
+          <div class="banner" id="statusBanner"><span class="dot" aria-hidden="true"></span><span id="statusText">Проверка</span></div>
+          <div class="update-box" id="updateBox">
+            <strong id="updateTitle">Доступно обновление</strong>
+            <p id="updateNotes">Приложение скачает и установит файлы само — ручная загрузка с сайта не нужна.</p>
+            <div class="progress" id="updateProgress"><i id="updateProgressBar"></i></div>
+          </div>
+          <div class="hero">
+            <img src="icon.png" alt="" />
+            <div>
+              <h1>ProcNetMon</h1>
+              <p>Монитор процессов и сетевого трафика</p>
+            </div>
+          </div>
+          <div class="meta">
+            <div class="meta-row"><span class="lbl">Версия</span><span class="val" id="metaVersion">2.0.0</span></div>
+            <div class="meta-row">
+              <span class="lbl">API порт</span>
+              <span class="val"><input id="apiPort" type="number" min="1" max="65535" value="8765" /></span>
+            </div>
+            <div class="meta-row">
+              <span class="lbl">MITM порт</span>
+              <span class="val"><input id="proxyPort" type="number" min="1" max="65535" value="8888" /></span>
+            </div>
+            <div class="meta-row"><span class="lbl">Integrity</span><span class="val" id="metaIntegrity">…</span></div>
+            <div class="meta-row"><span class="lbl">Ветка</span><span class="val"><span class="tag">Release</span></span></div>
+            <div class="meta-row"><span class="lbl">Сайт</span><span class="val" id="metaSite">procnetmon.xyz</span></div>
+          </div>
+          <div class="foot">
+            <div class="sys" id="metaHost">Windows · API стартует по кнопке</div>
+            <button type="button" id="btnLaunch" disabled>
+              <span class="spin" aria-hidden="true"></span>
+              <span class="play" aria-hidden="true">▶</span>
+              <span id="btnLabel">Запустить</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script>
+    const banner = document.getElementById("statusBanner");
+    const statusText = document.getElementById("statusText");
+    const btn = document.getElementById("btnLaunch");
+    const btnLabel = document.getElementById("btnLabel");
+    const apiPortEl = document.getElementById("apiPort");
+    const proxyPortEl = document.getElementById("proxyPort");
+    const progressEl = document.getElementById("updateProgress");
+    const progressBar = document.getElementById("updateProgressBar");
+    let canLaunch = false;
+    let launching = false;
+    let updateRequired = false;
+    let updating = false;
+
+    function setStatus(kind, text) {
+      banner.classList.remove("ok", "warn", "busy");
+      if (kind) banner.classList.add(kind);
+      statusText.textContent = text;
+    }
+
+    function setProgress(p) {
+      if (!progressEl || !progressBar) return;
+      if (!p || typeof p.percent !== "number") {
+        progressEl.classList.remove("show");
+        progressBar.style.width = "0%";
+        return;
+      }
+      progressEl.classList.add("show");
+      progressBar.style.width = `${Math.max(0, Math.min(100, p.percent))}%`;
+    }
+
+    function applyUpdateUi(s) {
+      if (!s) return;
+      const box = document.getElementById("updateBox");
+      const notes = document.getElementById("updateNotes");
+      const title = document.getElementById("updateTitle");
+      if (s.progress) setProgress(s.progress);
+      if (s.updateRequired) {
+        updateRequired = true;
+        canLaunch = false;
+        btn.disabled = !!updating || !!s.busy;
+        if (!updating) {
+          btn.classList.remove("busy");
+          btn.classList.add("update");
+          btnLabel.textContent = "Установить обновление";
+        }
+        setStatus(s.busy ? "busy" : "warn", s.message || "Требуется обновление");
+        if (box) box.classList.add("show");
+        if (title && s.update && s.update.remote) {
+          title.textContent = `Обновление ${s.version || s.update.local || "?"} → ${s.update.remote}`;
+        }
+        if (notes && !updating) {
+          notes.textContent =
+            (s.update && s.update.notes) ||
+            "Нажмите кнопку — установщик скачается и запустится сам. Ручная загрузка с сайта не нужна.";
+        }
+        if (s.update && s.update.remote) {
+          document.getElementById("metaVersion").textContent =
+            `${s.version || s.update.local || "?"} → ${s.update.remote}`;
+        }
+        const host = document.getElementById("metaHost");
+        if (host && !updating) host.textContent = "Запуск заблокирован · установите обновление";
+        return true;
+      }
+      if (s.updateRequired === false) {
+        updateRequired = false;
+        btn.classList.remove("update");
+        if (box) box.classList.remove("show");
+        setProgress(null);
+      }
+      return false;
+    }
+
+    function syncPortLinks() {
+      document.getElementById("linkApi").textContent = `API :${apiPortEl.value || "8765"}`;
+      document.getElementById("linkProxy").textContent = `proxy :${proxyPortEl.value || "8888"}`;
+    }
+
+    function readPorts() {
+      return {
+        apiPort: Number(apiPortEl.value) || 8765,
+        proxyPort: Number(proxyPortEl.value) || 8888,
+      };
+    }
+
+    async function persistPorts() {
+      syncPortLinks();
+      const ports = readPorts();
+      try { await window.pnmLoader?.saveSettings(ports); } catch {}
+      return ports;
+    }
+
+    window.pnmLoader?.onStatus((s) => {
+      if (applyUpdateUi(s)) return;
+      if (s.version && !(s.update && s.update.remote && updateRequired)) {
+        document.getElementById("metaVersion").textContent = s.version;
+      }
+      if (s.host) document.getElementById("metaHost").textContent = `${s.host} · API стартует по кнопке`;
+      if (s.apiPort) apiPortEl.value = String(s.apiPort);
+      if (s.proxyPort) proxyPortEl.value = String(s.proxyPort);
+      syncPortLinks();
+      if (s.integrity) {
+        const ok = !!s.integrity.ok;
+        document.getElementById("metaIntegrity").textContent = ok
+          ? (s.integrity.message === "dev mode" ? "dev mode" : `ok${s.integrity.count ? ` · ${s.integrity.count}` : ""}`)
+          : "warn";
+        if (!ok && s.integrity.message !== "dev mode") {
+          setStatus("warn", s.integrity.message || "Целостность: предупреждение");
+        }
+      }
+      if (s.error) {
+        canLaunch = true;
+        btn.disabled = false;
+        btn.classList.remove("busy");
+        btnLabel.textContent = "Повторить";
+        setStatus("warn", s.message || "Ошибка");
+      } else if (s.ready || s.idle) {
+        canLaunch = true;
+        btn.disabled = false;
+        btn.classList.remove("busy");
+        btnLabel.textContent = "Запустить";
+        if (s.warn || (s.integrity && !s.integrity.ok && s.integrity.message !== "dev mode")) {
+          setStatus("warn", s.message || "Готов (integrity warn)");
+        } else {
+          setStatus("ok", s.message || "Готов");
+        }
+      } else {
+        btn.disabled = true;
+        btn.classList.add("busy");
+        btnLabel.textContent = "Ждите";
+        setStatus("busy", s.message || "Подготовка");
+      }
+    });
+
+    apiPortEl.addEventListener("change", persistPorts);
+    proxyPortEl.addEventListener("change", persistPorts);
+    apiPortEl.addEventListener("input", syncPortLinks);
+    proxyPortEl.addEventListener("input", syncPortLinks);
+
+    btn.onclick = async () => {
+      if (launching || updating) return;
+      if (updateRequired) {
+        updating = true;
+        btn.disabled = true;
+        btn.classList.add("busy", "update");
+        btnLabel.textContent = "Скачивание…";
+        setStatus("busy", "Скачивание установщика");
+        setProgress({ percent: 1 });
+        try {
+          await window.pnmLoader.installUpdate();
+          btnLabel.textContent = "Установка…";
+          setStatus("busy", "Установщик запущен");
+        } catch (e) {
+          updating = false;
+          btn.disabled = false;
+          btn.classList.remove("busy");
+          btn.classList.add("update");
+          btnLabel.textContent = "Установить обновление";
+          setProgress(null);
+          setStatus("warn", e.message || String(e));
+        }
+        return;
+      }
+      launching = true;
+      btn.classList.add("busy");
+      btn.disabled = true;
+      btnLabel.textContent = "Запуск";
+      setStatus("busy", "Освобождение портов и старт API");
+      try {
+        const ports = await persistPorts();
+        await window.pnmLoader.launch(ports);
+      } catch (e) {
+        launching = false;
+        btn.disabled = false;
+        btn.classList.remove("busy");
+        btnLabel.textContent = "Повторить";
+        setStatus("warn", e.message || String(e));
+      }
+    };
+
+    document.getElementById("btnMin").onclick = () => window.pnmLoader?.minimize();
+    document.getElementById("btnClose").onclick = () => window.pnmLoader?.close();
+
+    window.pnmLoader?.getSettings?.().then((s) => {
+      if (!s) return;
+      if (s.apiPort) apiPortEl.value = String(s.apiPort);
+      if (s.proxyPort) proxyPortEl.value = String(s.proxyPort);
+      if (s.version) document.getElementById("metaVersion").textContent = s.version;
+      syncPortLinks();
+      if (applyUpdateUi(s)) return;
+      canLaunch = true;
+      btn.disabled = false;
+      if (s.integrity) {
+        const ok = !!s.integrity.ok;
+        document.getElementById("metaIntegrity").textContent = ok
+          ? (s.integrity.message === "dev mode" ? "dev mode" : "ok")
+          : "warn";
+        setStatus(
+          ok ? "ok" : "warn",
+          ok ? "Готов к запуску" : `${s.integrity.message || "integrity"} — можно запускать`,
+        );
+      } else {
+        setStatus("ok", "Готов к запуску");
+      }
+    }).catch(() => {});
+  </script>
+</body>
+</html>

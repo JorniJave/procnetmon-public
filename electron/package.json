@@ -1,0 +1,137 @@
+{
+  "name": "procnetmon",
+  "productName": "ProcNetMon",
+  "version": "2.1.1",
+  "description": "ProcNetMon — Windows process network lab (MITM HTTP/1.1+2, sniff, Web Lab). Not a Burp/Wireshark clone.",
+  "main": "main.cjs",
+  "homepage": "https://procnetmon.xyz",
+  "author": {
+    "name": "ProcNetMon",
+    "email": "hello@procnetmon.xyz",
+    "url": "https://procnetmon.xyz"
+  },
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "install-deps": "npm install",
+    "integrity": "node ../scripts/write_integrity.mjs",
+    "protect": "node ../scripts/pnm_obfuscate.mjs",
+    "seal-key": "node ../scripts/gen_seal_key.mjs",
+    "pack": "npm run integrity && electron-builder --dir",
+    "dist": "npm run integrity && electron-builder --win nsis",
+    "dist:portable": "npm run integrity && electron-builder --win portable",
+    "dist:protected": "npm run protect && electron-builder --win nsis portable"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "javascript-obfuscator": "^4.1.1"
+  },
+  "build": {
+    "appId": "com.procnetmon.app",
+    "productName": "ProcNetMon",
+    "copyright": "Copyright © ProcNetMon · https://procnetmon.xyz",
+    "directories": {
+      "output": "dist-out",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.cjs",
+      "telemetry.cjs",
+      "update.cjs",
+      "preload.cjs",
+      "preload-loader.cjs",
+      "package.json",
+      "integrity.json",
+      "renderer/**/*",
+      "build/icon.*"
+    ],
+    "extraResources": [
+      {
+        "from": "../packaging/dist/pnm-api",
+        "to": "pnm-api",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "../tools/nmap",
+        "to": "tools/nmap",
+        "filter": [
+          "**/*",
+          "!zenmap/**",
+          "!Uninstall.exe",
+          "!Zenmap.lnk"
+        ]
+      },
+      {
+        "from": "../tools/npcap",
+        "to": "tools/npcap",
+        "filter": [
+          "npcap-*.exe",
+          "install_npcap.cmd"
+        ]
+      },
+      {
+        "from": "../tests/stands/game_lab",
+        "to": "stands/game_lab",
+        "filter": [
+          "**/*",
+          "!__pycache__/**",
+          "!*.pyc"
+        ]
+      }
+    ],
+    "electronLanguages": [
+      "en-US",
+      "ru"
+    ],
+    "afterPack": "../scripts/electron_after_pack.cjs",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "legalTrademarks": "ProcNetMon · https://procnetmon.xyz",
+      "requestedExecutionLevel": "asInvoker",
+      "signAndEditExecutable": true,
+      "signtoolOptions": {
+        "publisherName": "ProcNetMon",
+        "signingHashAlgorithms": ["sha256"],
+        "rfc3161TimeStampServer": "http://timestamp.digicert.com"
+      },
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "${productName}-Portable-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "ProcNetMon",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "license": "../LICENSE.txt",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "include": "build/installer.nsh",
+      "perMachine": true,
+      "allowElevation": true
+    },
+    "asar": true
+  }
+}

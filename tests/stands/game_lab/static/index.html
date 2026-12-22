@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Coin Forge — ProcNetMon lab clicker</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Coin Forge</h1>
+        <p class="sub">Кликер-стенд · кликай → покупай → ломай API через MITM</p>
+      </div>
+      <span class="badge">lab · 127.0.0.1:18100 · /lab</span>
+    </header>
+
+    <div class="grid">
+      <section class="card play">
+        <div class="hud">
+          <div class="hud-item"><span>Монеты</span><b id="coins">0</b></div>
+          <div class="hud-item"><span>Сила клика</span><b id="power">1</b></div>
+          <div class="hud-item"><span>Prestige</span><b id="prestige">0</b></div>
+          <div class="hud-item"><span>Роль</span><b id="role">player</b></div>
+        </div>
+
+        <button type="button" id="btnClick" class="click-btn" aria-label="click">
+          <span class="coin-face">◎</span>
+          <span class="click-label">CLICK</span>
+          <span class="click-gain" id="clickGain">+1</span>
+        </button>
+        <p class="sub center" id="floatHint">Каждый клик → POST /api/click</p>
+
+        <div class="row actions">
+          <button type="button" id="btnSync">Sync state</button>
+          <button type="button" id="btnPrestige">Prestige</button>
+          <input id="promoInput" placeholder="promo code" style="flex:1;min-width:120px" />
+          <button type="button" class="primary" id="btnPromo">Redeem</button>
+        </div>
+        <p class="flags" id="flags"></p>
+      </section>
+
+      <aside class="side">
+        <div class="card">
+          <div class="row" style="margin-top:0">
+            <input id="userInput" placeholder="уникальный ник" value="clicker" style="flex:1" />
+            <button type="button" class="primary" id="btnLogin">Login</button>
+            <button type="button" id="btnLogout">Logout</button>
+          </div>
+          <p class="stat" id="netStatus" style="margin-top:10px">offline</p>
+          <div class="row">
+            <button type="button" id="btnRefresh">Board</button>
+            <a href="/lab">Что взламывать →</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="side-title">Магазин</h2>
+          <div id="shop" class="shop"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="side-title">Топ монет</h2>
+          <table>
+            <thead><tr><th>#</th><th>User</th><th>Coins</th></tr></thead>
+            <tbody id="boardBody"><tr><td colspan="3">…</td></tr></tbody>
+          </table>
+        </div>
+      </aside>
+    </div>
+  </div>
+  <script src="/static/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coin Forge Protected</title>
+<h1>Coin Forge Protected</h1>
+<p>ProcNetMon local lab · <a href="/api/health">API health</a></p>
+<form id="login">
+  <label>Player <input name="user" required maxlength="32"></label>
+  <button>Sign in</button>
+</form>
+<p>Coins <output id="coins">0</output></p>
+<button id="click" disabled>Earn a coin</button>
+<button id="logout" disabled>Sign out</button>
+<p id="status" role="status"></p>
+<script>
+  const login = document.querySelector("#login");
+  const click = document.querySelector("#click");
+  const logout = document.querySelector("#logout");
+  const coins = document.querySelector("#coins");
+  const status = document.querySelector("#status");
+  let session = "";
+
+  async function post(path, body) {
+    status.textContent = "";
+    const headers = { "Content-Type": "application/json" };
+    if (session) headers.Authorization = "Bearer " + session;
+    const response = await fetch(path, { method: "POST", headers, body: JSON.stringify(body) });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error);
+    return data;
+  }
+
+  login.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    try {
+      const data = await post("/api/login", { user: login.elements.user.value });
+      session = data.token;
+      coins.value = data.state.coins;
+      click.disabled = logout.disabled = false;
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  });
+
+  click.addEventListener("click", async () => {
+    click.disabled = true;
+    try {
+      coins.value = (await post("/api/click", { n: 1 })).coins;
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      click.disabled = !session;
+    }
+  });
+
+  logout.addEventListener("click", async () => {
+    try {
+      await post("/api/logout", {});
+      session = "";
+      coins.value = 0;
+      click.disabled = logout.disabled = true;
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  });
+</script>
+</html>

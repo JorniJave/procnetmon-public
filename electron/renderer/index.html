@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <title>ProcNetMon</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <symbol id="ico-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7z"/></symbol>
+    <symbol id="ico-stop" viewBox="0 0 24 24"><path fill="currentColor" d="M6 6h12v12H6z"/></symbol>
+    <symbol id="ico-scan" viewBox="0 0 24 24"><path fill="currentColor" d="M9.5 6A4.5 4.5 0 0 0 5 10.5v1A4.5 4.5 0 0 0 9.5 16H10v2H8v2h8v-2h-2v-2h.5A4.5 4.5 0 0 0 19 11.5v-1A4.5 4.5 0 0 0 14.5 6h-5zm0 2h5A2.5 2.5 0 0 1 17 10.5v1A2.5 2.5 0 0 1 14.5 14h-5A2.5 2.5 0 0 1 7 11.5v-1A2.5 2.5 0 0 1 9.5 8z"/></symbol>
+    <symbol id="ico-ai" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a2 2 0 1 1 0 4h-1.1a7 7 0 0 1-12.8 0H5a2 2 0 1 1 0-4h1a7 7 0 0 1 7-7h1V5.73A2 2 0 0 1 12 2zm-3 9a3 3 0 1 0 6 0 3 3 0 0 0-6 0zm-4 8a4 4 0 0 1 8 0H5z"/></symbol>
+    <symbol id="ico-port" viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h16v6H4V4zm2 2v2h12V6H6zm-2 8h16v6H4v-6zm2 2v2h12v-2H6z"/></symbol>
+    <symbol id="ico-expand" viewBox="0 0 24 24"><path fill="currentColor" d="M7 10l5 5 5-5H7z"/></symbol>
+    <symbol id="ico-collapse" viewBox="0 0 24 24"><path fill="currentColor" d="M7 14l5-5 5 5H7z"/></symbol>
+    <symbol id="ico-globe" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm7.9 9h-3.07a15.4 15.4 0 0 0-1.2-5.02A8.02 8.02 0 0 1 19.9 11zM12 4c.9 1.2 1.63 3.1 1.9 5H10.1c.27-1.9 1-3.8 1.9-5zM4.1 13h3.07c.22 1.86.67 3.58 1.2 5.02A8.02 8.02 0 0 1 4.1 13zm3.07-2H4.1a8.02 8.02 0 0 1 3.27-5.02A15.4 15.4 0 0 0 7.17 11zM12 20c-.9-1.2-1.63-3.1-1.9-5h3.8c-.27 1.9-1 3.8-1.9 5zm3.53-7H8.47c-.24-1.7-.24-3.3 0-5h7.06c.24 1.7.24 3.3 0 5zm1.2 7a15.4 15.4 0 0 0 1.2-5.02h3.07a8.02 8.02 0 0 1-4.27 5.02z"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="brand" id="brandMark" title="ProcNetMon"><span class="pulse" id="brandLive" aria-hidden="true"></span><span class="brand-text">ProcNetMon</span><small>lab</small></div>
+    <div class="nav-shell">
+      <nav id="appNav" class="app-nav" role="tablist" aria-label="Разделы">
+        <button type="button" data-nav-group="monitor" class="active" role="tab">Монитор</button>
+        <button type="button" data-nav-group="traffic" role="tab">Трафик</button>
+        <button type="button" data-nav-group="tamper" role="tab">Подмена</button>
+        <button type="button" data-nav-group="request" role="tab">Запрос</button>
+        <button type="button" data-nav-group="files" role="tab">Файлы</button>
+        <button type="button" data-nav-group="more" role="tab">Ещё <span class="nav-lab-tag">Lab</span></button>
+      </nav>
+    </div>
+    <button type="button" id="btnTopLab" class="lab-entry-pill" title="Web Lab: браузер, пентест, nmap">Lab</button>
+    <div id="globalStatus" class="global-status" aria-live="polite"><span class="pill off">API…</span></div>
+  </header>
+
+  <nav id="appSubNav" class="app-sub-nav" aria-label="Подраздел" hidden>
+    <div class="sub-group" data-for="monitor" hidden>
+      <button type="button" data-page="monitor" class="active">Процесс</button>
+      <button type="button" data-page="systemnet">System Net</button>
+    </div>
+    <div class="sub-group" data-for="more" hidden>
+      <button type="button" data-page="web" class="active">Web Lab</button>
+      <button type="button" data-page="proxy">Proxy / CA</button>
+      <button type="button" data-page="agent">Agent</button>
+      <button type="button" data-page="stats">Стат</button>
+      <button type="button" data-page="streams">Потоки</button>
+      <button type="button" data-page="logs">Лог</button>
+    </div>
+  </nav>
+
+  <aside id="labDisclaimer" class="lab-disclaimer" role="note" hidden>
+    <p>
+      <strong>Только авторизованная лаборатория.</strong>
+      Используйте ProcNetMon для отладки <em>своего</em> ПО и <em>своих</em> стендов.
+      Pentest и nmap — только с явным разрешением владельца цели.
+    </p>
+    <div class="lab-disclaimer-actions">
+      <button type="button" id="btnDisclaimerDismiss" class="primary">Понятно</button>
+      <button type="button" id="btnDisclaimerAbout" class="linkish">Подробнее</button>
+    </div>
+  </aside>
+
+  <div id="dropOverlay" class="drop-overlay" hidden aria-hidden="true">
+    <div class="drop-overlay-card">
+      <div class="drop-overlay-icons" aria-hidden="true">
+        <span class="drop-file-ico drop-file-exe">{ }</span>
+        <span class="drop-file-ico drop-file-lnk">↗</span>
+        <span class="drop-file-ico drop-file-bat">▸</span>
+      </div>
+      <h2>Режим запуска!</h2>
+      <p>Перетащите <strong>.exe</strong> или ярлык <strong>.lnk</strong> — приложение запустится под мониторингом.<br/>Удерживайте <kbd>Shift</kbd>, чтобы только заполнить путь без старта.</p>
+    </div>
+  </div>
+
+  <main id="pages">
+    <section id="page-monitor" class="page active">
+      <div class="page-head monitor-page-head">
+        <div><h1>Монитор</h1><p class="monitor-head-sub">Цель → панели · View управляет раскладкой</p></div>
+        <div class="toolbar monitor-head-tools">
+          <input id="processFilter" placeholder="Имя или PID" />
+          <button id="btnRefreshProcesses">Обновить</button>
+          <button id="btnEvasionAdapt" title="Детект обхода MITM">Обход?</button>
+          <div class="view-menu-wrap">
+            <button type="button" id="btnMonitorView" class="primary" title="Панели: показать / размер / вынести">View ▾</button>
+            <div id="monitorViewMenu" class="view-menu" hidden role="menu">
+              <button type="button" data-view-toggle="processes" role="menuitemcheckbox">Процессы</button>
+              <button type="button" data-view-toggle="connections" role="menuitemcheckbox">Соединения</button>
+              <button type="button" data-view-toggle="sites" role="menuitemcheckbox">Сайты</button>
+              <button type="button" data-view-toggle="intel" role="menuitemcheckbox">Intel</button>
+              <hr />
+              <button type="button" data-view-action="swap-left-right" role="menuitem">Поменять L ↔ R</button>
+              <button type="button" data-view-action="reset" role="menuitem">Сброс раскладки</button>
+              <hr />
+              <button type="button" data-view-pop="processes" role="menuitem">Вынести Процессы</button>
+              <button type="button" data-view-pop="connections" role="menuitem">Вынести Соединения</button>
+              <button type="button" data-view-pop="sites" role="menuitem">Вынести Сайты</button>
+              <button type="button" data-view-pop="intel" role="menuitem">Вынести Intel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <pre id="evasionBanner" class="evasion-banner" hidden></pre>
+
+      <details class="monitor-chrome" id="monitorChrome">
+        <summary>Запуск / сессии / захват</summary>
+        <div class="monitor-chrome-body">
+          <div class="sessions-strip card" aria-label="Сессии проекта">
+            <div class="sessions-strip-head">
+              <span class="card-title">Сессии</span>
+              <div class="mini-tools sessions-tools">
+                <select id="sessionList" title="Сохранённые сессии (local JSON)">
+                  <option value="">— выберите —</option>
+                </select>
+                <button type="button" id="btnSessionNew" title="Новая сессия">New</button>
+                <button type="button" id="btnSessionSave" class="primary" title="Сохранить снимок">Save</button>
+                <button type="button" id="btnSessionLoad" title="Загрузить в UI + rules">Load</button>
+                <button type="button" id="btnSessionDelete" class="danger" title="Удалить файл">Del</button>
+                <button type="button" id="btnSessionCasePack" title="ZIP: помеченные HTTP + rules">Case pack</button>
+                <select id="sessionDiffB" title="Вторая сессия для diff rules" aria-label="Сессия B для diff">
+                  <option value="">Diff B…</option>
+                </select>
+                <button type="button" id="btnSessionDiff" title="Сравнить rules A (список) и B">Diff rules</button>
+              </div>
+            </div>
+            <pre id="sessionDiffOut" class="session-diff" hidden aria-live="polite"></pre>
+            <p id="sessionMeta" class="session-meta">%LOCALAPPDATA%\ProcNetMon\sessions\</p>
+          </div>
+          <div class="monitor-launch-block">
+            <div class="monitor-presets" id="monitorPresets" role="group" aria-label="Пресет монитора">
+              <button type="button" class="preset-chip" data-preset="game">Игра</button>
+              <button type="button" class="preset-chip" data-preset="lab">Lab</button>
+              <button type="button" class="preset-chip" data-preset="protected">Protected</button>
+            </div>
+            <p id="monitorPresetHint" class="monitor-preset-hint"></p>
+            <div class="launchbar monitor-launchbar" id="launchDropZone" title="Перетащите .exe или ярлык (.lnk)">
+              <input id="launchExe" placeholder="C:\path\application.exe или .lnk — можно перетащить сюда" />
+              <button id="btnChooseExe" type="button" title="Выбрать файл">…</button>
+              <input id="launchArgs" placeholder="Аргументы" />
+              <input id="launchCwd" placeholder="Рабочая папка" />
+              <label class="launch-opt"><input id="launchProxy" type="checkbox" /> HTTP(S) proxy</label>
+              <button id="btnLaunch" type="button" class="primary monitor-launch-cta">Запустить</button>
+            </div>
+          </div>
+          <div class="monitor-capture-bar optionbar" aria-label="Захват трафика">
+            <span class="monitor-bar-label">Захват</span>
+            <button id="btnCaptureStart" type="button" class="btn-ico"><svg aria-hidden="true"><use href="#ico-play"/></svg> Sniff</button>
+            <button id="btnCaptureStop" type="button" class="danger btn-ico"><svg aria-hidden="true"><use href="#ico-stop"/></svg> Стоп</button>
+            <button id="btnPktmonStart" type="button">Pktmon</button>
+            <button id="btnPktmonStop" type="button">PCAPNG</button>
+            <button id="btnDetach" type="button">Отключить PID</button>
+            <button id="btnRefreshSites" type="button">Сайты/IP</button>
+          </div>
+          <details class="monitor-options">
+            <summary>Параметры attach / proxy / keylog</summary>
+            <div class="optionbar">
+              <label><input id="optChildren" type="checkbox" checked /> Дочерние процессы</label>
+              <label><input id="optAutoCapture" type="checkbox" checked /> Авто live sniff</label>
+              <label><input id="optSslKeylog" type="checkbox" checked /> SSLKEYLOGFILE</label>
+            </div>
+          </details>
+        </div>
+      </details>
+
+      <ul id="monitorCtxMenu" class="monitor-ctx" hidden role="menu" aria-label="Копировать"></ul>
+
+      <div id="monitorDock" class="monitor-dock" data-layout="default">
+        <div class="dock-col dock-col-left" data-dock-col="left">
+          <article class="dock-pane card" data-pane="processes" id="dock-processes">
+            <header class="dock-pane-head card-title-row">
+              <span class="dock-drag" title="Перетащить колонку" draggable="true">⠿</span>
+              <span class="dock-title">Процессы <span id="selectedPid" class="badge">PID —</span></span>
+              <span class="proc-tree-tools">
+                <button type="button" id="btnProcExpandAll" class="btn-mini" title="Развернуть дерево">+</button>
+                <button type="button" id="btnProcCollapseAll" class="btn-mini" title="Свернуть дерево">−</button>
+              </span>
+              <button type="button" id="btnProcCopyMenu" class="btn-mini" title="Копировать PID / путь">Copy</button>
+              <button type="button" class="dock-pop btn-mini" data-pop="processes" title="Вынести в окно (или перетащи заголовок)">⧉</button>
+              <button type="button" class="dock-hide btn-mini" data-hide="processes" title="Скрыть">×</button>
+            </header>
+            <div class="table-wrap"><table class="proc-table"><thead><tr><th class="proc-pid">PID</th><th>Имя</th><th class="proc-ppid">PPID</th></tr></thead><tbody id="processRows"></tbody></table></div>
+            <div class="dock-undocked-msg" hidden>Панель в отдельном окне · <button type="button" data-dock-return="processes">Вернуть</button></div>
+          </article>
+        </div>
+        <div class="dock-splitter dock-splitter-v" data-split="v" title="Тяни — ширина"></div>
+        <div class="dock-col dock-col-right" data-dock-col="right">
+          <article class="dock-pane card" data-pane="connections" id="dock-connections">
+            <header class="dock-pane-head card-title-row">
+              <span class="dock-title">Соединения <span class="hint">клик → IP · ПКМ → копировать</span></span>
+              <button type="button" id="btnConnCopyMenu" class="btn-mini" title="Копировать remote">Copy</button>
+              <button type="button" class="dock-pop btn-mini" data-pop="connections" title="Вынести в окно">⧉</button>
+              <button type="button" class="dock-hide btn-mini" data-hide="connections" title="Скрыть">×</button>
+            </header>
+            <div class="mini-tools"><button id="btnCopyIp" type="button">Copy IP</button><button id="btnCopyPort" type="button">Copy port</button><button id="btnCopyEndpoint" type="button">Copy endpoint</button><button id="btnCopyWsFilter" type="button">WS filter</button></div>
+            <div class="table-wrap"><table class="monitor-conn-table"><thead><tr><th>PID</th><th>Proto</th><th>Local</th><th>Remote</th><th>State</th><th>Service</th></tr></thead><tbody id="connectionRows"></tbody></table></div>
+            <div class="dock-undocked-msg" hidden>Панель в отдельном окне · <button type="button" data-dock-return="connections">Вернуть</button></div>
+          </article>
+          <div class="dock-splitter dock-splitter-h" data-split="h" title="Тяни — высота"></div>
+          <div class="dock-row-bottom">
+            <article class="dock-pane card" data-pane="sites" id="dock-sites">
+              <header class="dock-pane-head card-title-row">
+                <span class="dock-title">Сайты / хосты / ссылки</span>
+                <button type="button" id="btnSiteCopyMenu" class="btn-mini" title="Копировать host / URL">Copy</button>
+                <button type="button" class="dock-pop btn-mini" data-pop="sites" title="Вынести в окно">⧉</button>
+                <button type="button" class="dock-hide btn-mini" data-hide="sites" title="Скрыть">×</button>
+              </header>
+              <div class="mini-tools"><button id="btnCopySiteUrl" type="button">Copy URL</button><button id="btnOpenSite" type="button">Open</button><button id="btnSitePentest" type="button">→ Web Lab</button></div>
+              <div class="table-wrap"><table><thead><tr><th>Host</th><th>IP</th><th>Port</th><th>Proto</th><th>URL</th></tr></thead><tbody id="siteRows"></tbody></table></div>
+              <div class="dock-undocked-msg" hidden>Панель в отдельном окне · <button type="button" data-dock-return="sites">Вернуть</button></div>
+            </article>
+            <div class="dock-splitter dock-splitter-v dock-splitter-inner" data-split="inner" title="Тяни — ширина"></div>
+            <article class="dock-pane card" data-pane="intel" id="dock-intel">
+              <header class="dock-pane-head card-title-row">
+                <span class="dock-title">Intel</span>
+                <button type="button" class="dock-pop btn-mini" data-pop="intel" title="Открыть в окне">⧉</button>
+                <button type="button" class="dock-hide btn-mini" data-hide="intel" title="Скрыть">×</button>
+              </header>
+              <pre id="ipDetails" class="dock-intel-body">Выберите соединение или сайт.
+
+Будут показаны DNS, reverse DNS, тип адреса, geo/ASN и URL.</pre>
+              <div class="dock-undocked-msg" hidden>Панель в отдельном окне · <button type="button" data-dock-return="intel">Вернуть</button></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-systemnet" class="page">
+      <div class="page-head">
+        <div>
+          <h1>System Net</h1>
+          <p>TCPView-like: все локальные endpoints (GetExtendedTcpTable), без MITM</p>
+        </div>
+        <div class="toolbar">
+          <input id="systemNetFilter" placeholder="PID / proc / IP / port" />
+          <button type="button" id="btnSystemNetRefresh">Обновить</button>
+          <button type="button" id="btnSystemNetCopy">Copy endpoint</button>
+          <button type="button" id="btnSystemNetClose" class="danger" title="SetTcpEntry DELETE_TCB (Admin)">Close TCP</button>
+        </div>
+      </div>
+      <p id="systemNetMeta" class="session-meta">—</p>
+      <div class="card table-wrap">
+        <table class="monitor-conn-table system-net-table">
+          <thead><tr><th>PID</th><th>Process</th><th>Proto</th><th>Local</th><th>Remote</th><th>State</th><th>Service</th></tr></thead>
+          <tbody id="systemNetRows"></tbody>
+        </table>
+      </div>
+      <pre id="systemNetPreview" class="card">Клик — выбор · ПКМ — копировать endpoint</pre>
+    </section>
+
+    <section id="page-traffic" class="page">
+      <div class="page-head page-head-shell">
+        <div class="page-head-title">
+          <h1>Трафик</h1>
+          <p>Live sniff · MITM HTTP history (127.0.0.1:8888)</p>
+        </div>
+        <nav id="trafficShellTabs" class="shell-tabs" role="tablist" aria-label="Трафик">
+          <button type="button" data-traffic="packets" class="active" role="tab" aria-selected="true">Пакеты</button>
+          <button type="button" data-traffic="http" role="tab" aria-selected="false">HTTP history</button>
+        </nav>
+        <div id="trafficToolbarPackets" class="toolbar toolbar-compact">
+          <input id="packetFilter" placeholder="Display filter" title="tcp.stream, http.host, tls.sni, dns.qry.name, ip.addr, tcp.port, contains" />
+          <label class="chk"><input id="packetPause" type="checkbox" /> Пауза</label>
+          <button id="btnMarkPacket">Пометить</button>
+          <button id="btnImportPcap">Import</button>
+          <button id="btnExportPcap">Export</button>
+          <button id="btnWireshark">Wireshark</button>
+          <button id="btnFollowStream" title="tcp.stream reassembly (best-effort)">Follow Stream</button>
+          <button id="btnClearPackets">Очистить</button>
+        </div>
+        <div id="trafficToolbarHttp" class="toolbar toolbar-compact" hidden>
+          <input id="httpSearchQ" placeholder="Search" title="method, host, path, info, body" style="min-width:9em"/>
+          <input id="httpFilterMethod" placeholder="Method" style="width:4.5em"/>
+          <input id="httpFilterHost" placeholder="Host" style="min-width:7em"/>
+          <input id="httpFilterStatus" placeholder="Status" style="width:4em"/>
+          <label class="chk"><input id="httpSearchRegex" type="checkbox" /> Regex</label>
+          <button id="btnHttpCopyUrl">Copy URL</button>
+          <button id="btnHttpCopyCurl">cURL</button>
+          <button id="btnHttpToPostman">→ API</button>
+          <button id="btnHttpRule">→ Rule</button>
+          <button id="btnHttpReplay">Replay</button>
+          <button id="btnHttpSave">Save</button>
+          <button id="btnMarkHttp" title="Пометить exchange для case pack">Пометить</button>
+          <button id="btnHttpClear">Очистить</button>
+          <details class="toolbar-more">
+            <summary>Body tools</summary>
+            <div class="toolbar-more-inner">
+              <button id="btnHttpPretty">JSON</button>
+              <button id="btnHttpRaw">Raw</button>
+              <button id="btnHttpCollect">Collect</button>
+              <button id="btnHttpProbe">Probe</button>
+              <button id="btnHttpImage">Image</button>
+              <button id="btnHttpDns">DNS/IP</button>
+            </div>
+          </details>
+        </div>
+      </div>
+      <div id="traffic-panel-packets" class="shell-panel active">
+        <p class="shell-hint">Фильтр: http, tls, dns, tcp.stream==0, http.host==example.com, tls.sni==, dns.qry.name==, ip.addr==, tcp.port==, contains, and/or</p>
+        <div class="split vertical">
+          <div class="card table-wrap"><table><thead><tr><th>Time</th><th>Proto</th><th>Source</th><th>Destination</th><th>Length</th><th>Info</th></tr></thead><tbody id="packetRows"></tbody></table></div>
+          <div class="split two details">
+            <pre id="packetDetails" class="card">Выберите пакет</pre>
+            <pre id="packetHex" class="card">Hex dump</pre>
+          </div>
+          <div id="packetStreamPanel" class="card packet-stream-panel" hidden>
+            <div class="packet-stream-head">
+              <span id="packetStreamMeta" class="badge">tcp.stream —</span>
+              <nav id="packetStreamTabs" class="shell-tabs" role="tablist" aria-label="Follow stream">
+                <button type="button" data-stream-view="ascii" class="active">ASCII</button>
+                <button type="button" data-stream-view="hex">Hex</button>
+                <button type="button" data-stream-view="ascii_client">Client→Server</button>
+                <button type="button" data-stream-view="ascii_server">Server→Client</button>
+              </nav>
+            </div>
+            <pre id="packetStreamBody" class="packet-stream-body">Follow Stream: выберите TCP-пакет или нажмите кнопку в тулбаре.</pre>
+          </div>
+        </div>
+      </div>
+      <div id="traffic-panel-http" class="shell-panel" hidden>
+        <div class="split vertical">
+          <div class="card table-wrap http-history-table"><table><thead><tr><th>Time</th><th>Method</th><th>Host</th><th>Path</th><th>Status</th><th>Size</th><th>Dir</th><th>Info</th></tr></thead><tbody id="httpRows"></tbody></table></div>
+          <div class="http-pair-split">
+            <div class="card http-pair-pane">
+              <div class="card-title">Request <span id="httpReqMeta" class="badge">—</span></div>
+              <pre id="httpReqText" class="http-pair-body">Выберите строку в history</pre>
+            </div>
+            <div class="card http-pair-pane">
+              <div class="card-title">Response <span id="httpRespMeta" class="badge">—</span></div>
+              <pre id="httpRespText" class="http-pair-body">Пара по exchange_id</pre>
+              <div id="httpImageWrap" class="http-image-wrap" hidden>
+                <img id="httpImage" alt="decoded body" />
+              </div>
+            </div>
+            <div class="card http-pair-aux">
+              <div class="card-title">Выбранное сообщение</div>
+              <pre id="httpText" class="http-pair-body">—</pre>
+              <pre id="httpHex" class="http-hex-mini">Hex</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-postman" class="page">
+      <div class="page-head">
+        <div><h1>API Client</h1><p>Свой запрос с нуля или ← из Network. Указывайте полный URL эндпоинта, не главную <code>/</code>.</p></div>
+        <div class="toolbar pm-toolbar">
+          <select id="pmMethod" title="HTTP-метод"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option><option>HEAD</option><option>OPTIONS</option></select>
+          <input id="pmUrl" placeholder="http://host:port/api/..." title="Полный URL эндпоинта" />
+          <label class="chk" title="Через MITM-прокси 127.0.0.1:8888 — видно в Network, срабатывают Rewrite"><input id="pmViaMitm" type="checkbox" /> через MITM</label>
+          <label class="chk" title="fetch() во вкладке Web Lab — cookies/сессия браузера (приоритетнее MITM)"><input id="pmViaBrowser" type="checkbox" /> из браузера</label>
+          <label class="pm-repeat" title="Сколько раз отправить подряд">× <input id="pmCount" type="number" min="1" max="10000" value="1" class="short" /></label>
+          <label class="pm-repeat" title="Пауза между повторами, мс">пауза <input id="pmDelay" type="number" min="0" max="60000" value="0" class="short" /> мс</label>
+          <button id="btnPmSend" class="primary" title="Отправить (с повторами, если × > 1)">Send</button>
+          <button id="btnPmStop" class="danger" title="Остановить повторы" disabled>Stop</button>
+          <button id="btnPmFromHttp" title="Взять выбранный запрос из Network / HTTP">Из Network</button>
+          <button id="btnPmClear" title="Очистить форму — новый запрос с нуля">Clear</button>
+          <button id="btnPmToBrowser" title="Открыть URL в Web Lab">→ Browser</button>
+          <button id="btnPmToRule" title="Создать rewrite-правило по URL">→ Rule</button>
+          <button id="btnPmSave" title="Сохранить в коллекции">Save</button>
+        </div>
+      </div>
+      <div class="postman-grid">
+        <div class="card postman-side">
+          <div class="card-title">Коллекции</div>
+          <div class="mini-tools"><button id="btnPmNewCollection">+ Collection</button><button id="btnPmReloadCollections">Reload</button></div>
+          <div id="pmCollections" class="pm-list"></div>
+        </div>
+        <div class="postman-main">
+          <div class="card pm-editor">
+            <div class="pm-tabs" role="tablist">
+              <button type="button" data-pm="headers" class="active">Headers</button>
+              <button type="button" data-pm="body">Body</button>
+            </div>
+            <textarea id="pmHeaders" class="code-editor" spellcheck="false" placeholder='{"Accept":"application/json"}'>{}</textarea>
+            <textarea id="pmBody" class="code-editor" spellcheck="false" placeholder="request body"></textarea>
+          </div>
+          <div class="card pm-response">
+            <div class="card-title pm-console-head">
+              Консоль ответов <span id="pmMeta" class="badge">—</span>
+              <span class="pm-console-actions">
+                <button type="button" id="btnPmConsoleClear" class="btn-mini" title="Очистить консоль">Очистить</button>
+              </span>
+            </div>
+            <pre id="pmResponse" class="pm-console" aria-live="polite">Готово — ответы сервера появятся здесь после Send.</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-streams" class="page">
+      <div class="page-head"><div><h1>Follow stream</h1><p>Payload выбранного сетевого события</p></div></div>
+      <pre id="streamOut" class="card fill">Выберите пакет или HTTP-запись — поток появится здесь.</pre>
+    </section>
+
+    <section id="page-stats" class="page">
+      <div class="page-head"><div><h1>Статистика</h1><p id="statsTotal">Пакетов: 0</p></div><button id="btnRefreshStats">Обновить</button></div>
+      <div class="grid-three">
+        <div class="card"><div class="card-title">Протоколы</div><div id="statProtocols" class="stat-list"></div></div>
+        <div class="card"><div class="card-title">Conversations</div><div id="statConversations" class="stat-list"></div></div>
+        <div class="card"><div class="card-title">Endpoints</div><div id="statEndpoints" class="stat-list"></div></div>
+      </div>
+    </section>
+
+    <section id="page-proxy" class="page">
+      <div class="page-head">
+        <div><h1>MITM Proxy</h1><p>HTTP cleartext · HTTPS через Lab CA · SSLKEYLOG для Wireshark</p></div>
+        <div class="toolbar"><input id="proxyPort" value="8888" class="short" /><button id="btnProxyStart" class="success">Start</button><button id="btnProxyStop" class="danger">Stop</button><label class="chk proxy-up-label" title="HTTP CONNECT chain for outbound MITM (not SOCKS)"><span>Upstream</span> <input id="upstreamProxy" type="text" spellcheck="false" placeholder="http://host:port" class="upstream-proxy-in" /></label><button type="button" id="btnUpstreamSave">Сохранить upstream</button><button id="btnInstallCa">Установить CA</button><button id="btnCheckCa">CA?</button><button id="btnUninstallCa">Удалить CA</button><button id="btnOpenSslKeys">sslkeys.log</button><button id="btnCopyKeylog">Copy keylog path</button><input id="leafHost" placeholder="host for leaf cert" /><button id="btnLeafCert">Leaf cert</button></div>
+      </div>
+      <pre id="proxyMeta" class="card proxy-meta"></pre>
+      <div class="split two tls-secrets-split">
+        <div class="card">
+          <div class="card-title">TLS secrets → Wireshark</div>
+          <pre id="tlsSecretsMeta" class="tls-secrets-meta">SSLKEYLOGFILE / peer certs…</pre>
+          <div class="mini-tools">
+            <button id="btnRefreshTlsSecrets">Обновить</button>
+            <button id="btnOpenPeerCerts">Папка peer certs</button>
+          </div>
+        </div>
+        <div class="card table-wrap">
+          <div class="card-title">Сертификаты с рукопожатия</div>
+          <table><thead><tr><th>Host / CN</th><th>fp</th><th>Source</th><th>PEM</th></tr></thead><tbody id="peerCertRows"></tbody></table>
+        </div>
+      </div>
+      <pre id="proxyOut" class="card fill">Proxy events</pre>
+    </section>
+
+    <section id="page-tamper" class="page">
+      <div class="page-head page-head-shell">
+        <div class="page-head-title">
+          <h1>Подмена</h1>
+          <p>Rewrite rules · быстрый inject ответа (тот же API proxy/inject)</p>
+        </div>
+        <nav id="tamperShellTabs" class="shell-tabs" role="tablist" aria-label="Подмена">
+          <button type="button" data-tamper="rules" class="active" role="tab" aria-selected="true">Правила</button>
+          <button type="button" data-tamper="inject" role="tab" aria-selected="false">Inject</button>
+          <button type="button" data-tamper="intercept" role="tab" aria-selected="false">Intercept</button>
+          <button type="button" data-tamper="lab" role="tab" aria-selected="false">Lab <span class="nav-lab-tag">⚠</span></button>
+        </nav>
+        <div id="tamperToolbarRules" class="toolbar toolbar-compact">
+          <button id="btnRuleAdd">+ Правило</button>
+          <button id="btnRulesDisable">Выкл. все</button>
+          <button id="btnRulesResetHits">Hits</button>
+          <button id="btnRulesReload">Reload</button>
+          <button id="btnRulesSave" class="primary">Сохранить</button>
+        </div>
+        <div id="tamperToolbarInject" class="toolbar toolbar-compact" hidden>
+          <button type="button" class="btn-mini" id="btnTamperGotoProxy" title="Открыть MITM Proxy / CA">→ Proxy</button>
+        </div>
+        <div id="tamperToolbarIntercept" class="toolbar toolbar-compact" hidden>
+          <button type="button" id="btnInterceptPause" class="danger">Пауза</button>
+          <button type="button" id="btnInterceptResume" class="success">Resume</button>
+          <button type="button" id="btnInterceptForward">Forward</button>
+          <button type="button" id="btnInterceptForwardEdited" class="primary">Forward (редак.)</button>
+          <button type="button" id="btnInterceptDrop">Drop</button>
+          <button type="button" id="btnInterceptClear">Очистить</button>
+        </div>
+        <div id="tamperToolbarLab" class="toolbar toolbar-compact" hidden>
+          <button type="button" id="btnLabEvasionAdapt" title="GET /api/monitor/evasion?adapt=true">Обход?</button>
+          <button type="button" id="btnLabGotoProxy">→ Proxy / CA</button>
+        </div>
+      </div>
+      <div id="tamper-panel-rules" class="shell-panel active">
+        <div class="split two">
+          <div class="card table-wrap"><table><thead><tr><th>#</th><th>On</th><th>Name</th><th>Dir</th><th>Host</th><th>Path</th><th>Action</th><th>Hits</th></tr></thead><tbody id="ruleRows"></tbody></table></div>
+          <div class="card rule-editor">
+            <div class="form-grid">
+              <label><input id="ruleEnable" type="checkbox" checked /> Enabled</label><label>Name<input id="ruleName" /></label>
+              <label>Direction<select id="ruleDirection"><option>response</option><option>request</option><option>both</option></select></label>
+              <label>Action<select id="ruleAction"><option>pass</option><option>replace</option><option>regex</option><option>json</option><option>status</option><option>delay</option><option>drop</option><option>file</option><option>set-header</option><option>remove-header</option><option>add-query</option></select></label>
+              <label>Host / re:<input id="ruleHost" /></label><label>Path / re:<input id="rulePath" /></label>
+              <label>Query<input id="ruleQuery" /></label><label>Method<input id="ruleMethod" placeholder="GET" /></label>
+              <label>Pattern<input id="rulePattern" /></label><label>Value / file<input id="ruleValue" /></label>
+              <label>Status<input id="ruleStatus" value="200" /></label><label>Reason<input id="ruleReason" value="OK" /></label>
+              <label>Delay ms<input id="ruleDelay" value="0" /></label><label>JSON updates<input id="ruleJsonUpdates" placeholder='{"user.role":"admin"}' /></label>
+            </div>
+            <div class="toolbar toolbar-compact"><button id="btnRuleApply">Apply</button><button id="btnRuleDelete" class="danger">Del</button><button id="btnRuleUp">↑</button><button id="btnRuleDown">↓</button><button id="btnRuleToggle">On/Off</button></div>
+            <details><summary>Raw JSON</summary><textarea id="rulesJson" class="code-editor" spellcheck="false">[]</textarea></details>
+          </div>
+        </div>
+      </div>
+      <div id="tamper-panel-inject" class="shell-panel" hidden>
+        <p class="shell-hint">Очередь или немедленная подмена ответа для совпадающих запросов через MITM (POST /api/proxy/inject).</p>
+        <div class="inject-bar card inject-panel">
+          <input id="injectHost" placeholder="host filter" />
+          <input id="injectPath" placeholder="/path" />
+          <input id="injectMethod" placeholder="GET" class="short" />
+          <input id="injectStatus" value="200" class="short" title="HTTP status" />
+          <input id="injectBody" placeholder="response body" />
+          <button id="btnInjectQueue">Queue</button>
+          <button id="btnInjectNow" class="primary">Inject now</button>
+        </div>
+      </div>
+      <div id="tamper-panel-intercept" class="shell-panel shell-panel-dense" hidden>
+        <div class="intercept-scope">
+          <label class="lab-check"><input id="chkInterceptRequest" type="checkbox" checked /> C→S</label>
+          <label class="lab-check"><input id="chkInterceptResponse" type="checkbox" /> S→C</label>
+          <input id="interceptHostFilter" placeholder="host" />
+          <input id="interceptPathFilter" placeholder="path" />
+          <button type="button" id="btnInterceptApplyScope" class="btn-mini">Scope</button>
+          <span id="interceptMeta" class="intercept-meta-inline">pause=false · q=0</span>
+        </div>
+        <div class="intercept-split">
+          <div class="card table-wrap">
+            <table class="intercept-table"><thead><tr><th>Time</th><th>Dir</th><th>Method</th><th>Host</th><th>Path</th><th>St</th><th>id</th></tr></thead><tbody id="interceptRows"></tbody></table>
+          </div>
+          <textarea id="interceptRawEditor" class="code-editor intercept-raw" spellcheck="false" placeholder="RAW HTTP…"></textarea>
+        </div>
+      </div>
+      <div id="tamper-panel-lab" class="shell-panel shell-panel-dense" hidden>
+        <aside class="lab-bypass-disclaimer lab-bypass-disclaimer-compact" role="note">
+          <strong>Только свои стенды.</strong> Не для обхода чужого ПО / античита / DRM.
+        </aside>
+        <p class="shell-hint" id="labHonestyText" style="margin:0 0 6px">classify + SSLKEYLOG + pktmon/sniff · без Frida/unpin</p>
+        <div class="card lab-bypass-panel lab-bypass-dense">
+          <div class="intercept-scope">
+            <label class="lab-check"><input id="labOptSslKeylog" type="checkbox" checked /> SSLKEYLOG</label>
+            <label class="lab-check"><input id="labOptProxy" type="checkbox" /> proxy@launch</label>
+            <label class="lab-check"><input id="labOptChildren" type="checkbox" checked /> children</label>
+          </div>
+          <div class="intercept-scope">
+            <button type="button" id="btnLabInstallCa" class="btn-mini">Lab CA</button>
+            <button type="button" id="btnLabCaStatus" class="btn-mini">CA?</button>
+            <button type="button" id="btnLabOpenKeylog" class="btn-mini">KEYLOG</button>
+            <button type="button" id="btnLabLeaf" class="btn-mini">Leaf</button>
+            <input id="labLeafHost" placeholder="host for leaf" style="flex:1;min-width:8em" />
+          </div>
+          <pre id="labEvasionOut" class="lab-evasion-out">GET /api/monitor/evasion</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-files" class="page">
+      <div class="page-head"><div><h1>Файлы Live</h1><p>Файлы, реестр, ETW exe (File/Image) для выбранного PID</p></div><div class="toolbar"><input id="watchPath" placeholder="C:\folder" /><button id="btnChooseWatch">…</button><button id="btnWatchAdd">Добавить</button><button id="btnWatchPresets">AppData + EXE</button><button id="btnWatchStart" class="success">Start</button><button id="btnWatchStop" class="danger">Stop</button><button id="btnWatchExeStart" title="ETW kernel trace (Admin)">EXE ETW</button></div></div>
+      <p id="watchExeMeta" class="session-meta">ETW: выберите PID в Мониторе</p>
+      <div class="optionbar"><input id="watchRegistry" placeholder="Software\Vendor\App" /><button id="btnWatchRegistry">+ HKCU registry</button></div>
+      <div id="watchDirs" class="chips"></div>
+      <div class="split two">
+        <div class="card table-wrap"><table><thead><tr><th>Time</th><th>Source</th><th>Action</th><th>Path</th></tr></thead><tbody id="watchRows"></tbody></table></div>
+        <pre id="watchPreview" class="card">Выберите файл</pre>
+      </div>
+    </section>
+
+    <section id="page-web" class="page web-page">
+      <div class="web-nav">
+        <button id="btnBack" title="Назад" aria-label="Назад">←</button><button id="btnFwd" title="Вперёд" aria-label="Вперёд">→</button><button id="btnReload" title="Обновить" aria-label="Обновить">↻</button>
+        <input id="urlInput" type="text" value="https://example.com" spellcheck="false" autocomplete="off" />
+        <button id="btnGo" class="primary btn-ico"><svg aria-hidden="true"><use href="#ico-globe"/></svg> Перейти</button><button id="btnDev">DevTools</button><button id="btnExt">В браузере ОС</button>
+        <label title="Весь HTTPS webview через 127.0.0.1:8888 → дешифровка MITM + peer certs"><input id="browserMitm" type="checkbox" checked /> MITM TLS</label>
+        <label title="Самоподписанные и битые сертификаты в webview"><input id="browserIgnoreCert" type="checkbox" checked /> Игнор. TLS</label>
+        <button id="btnAnalyze" class="btn-ico"><svg aria-hidden="true"><use href="#ico-scan"/></svg> Анализ</button>
+        <button id="btnScan" class="success btn-ico"><svg aria-hidden="true"><use href="#ico-play"/></svg> Скан</button>
+        <button id="btnScanStop" class="danger btn-ico" title="Остановить пентест"><svg aria-hidden="true"><use href="#ico-stop"/></svg></button>
+        <button id="btnNmap" class="btn-ico"><svg aria-hidden="true"><use href="#ico-port"/></svg> Порты</button>
+        <button id="btnCopyForAi" class="btn-ico" title="Сохранить всё видимое в ui_snapshot.txt и agent_state.json — Cursor читает их и может управлять через POST /api/agent/action"><svg aria-hidden="true"><use href="#ico-ai"/></svg> Снимок AI</button>
+        <span id="status" class="status">готово</span>
+      </div>
+      <div class="web-workspace">
+        <div id="browserSlot" class="browser-slot">
+          <webview id="browserWebview" partition="persist:pnm-browser" src="about:blank"></webview>
+        </div>
+        <aside id="panel" class="web-panel">
+          <nav class="tabs">
+            <button data-tab="info" class="active">Анализ</button>
+            <button data-tab="network">Network</button>
+            <button data-tab="pentest">Workspace</button>
+            <button data-tab="weblogs">Логи</button>
+            <button data-tab="nmap" title="Сетевой порт-скан (sysadmin / pentest)">Nmap</button>
+            <button data-tab="devtools">DevTools</button>
+            <button data-tab="help">Справка</button>
+          </nav>
+          <div id="tab-info" class="tab active"><pre id="infoOut">URL → Перейти → Анализ</pre></div>
+          <div id="tab-network" class="tab network-tab">
+            <p class="net-hint">Как DevTools → XHR: по умолчанию только <code>/api/*</code> (статика скрыта). Выберите строку → <b>→ API Client</b>. MITM должен быть включён.</p>
+            <div class="toolbar net-tools">
+              <select id="netMode" title="Что показывать">
+                <option value="api" selected>Только /api/*</option>
+                <option value="xhr">Без статики (css/js/fonts)</option>
+                <option value="all">Всё</option>
+              </select>
+              <input id="netFilter" placeholder="Path или method" />
+              <label class="chk"><input id="netOnlyBrowser" type="checkbox" checked /> Текущий host</label>
+              <label class="chk" title="Не дублировать ответ S→C"><input id="netReqOnly" type="checkbox" checked /> Только запросы</label>
+              <button id="btnNetRefresh">Обновить</button>
+              <button id="btnNetClear">Очистить</button>
+              <button id="btnNetToApi" class="primary">→ API Client</button>
+              <button id="btnNetResend">Повторить</button>
+            </div>
+            <div class="table-wrap net-table"><table>
+              <thead><tr><th>Time</th><th>Method</th><th>Host</th><th>Path</th><th>Len</th><th>Info</th></tr></thead>
+              <tbody id="netRows"></tbody>
+            </table></div>
+            <pre id="netPreview" class="net-preview">Выберите запрос — или откройте вкладку API (Postman) вручную.</pre>
+          </div>
+          <div id="tab-pentest" class="tab pentest-workspace">
+            <p class="ws-disclaimer" role="note"><strong>Только авторизованные цели.</strong> Своё ПО и стенды; pentest / nmap — с письменного разрешения владельца. Без реальных exploit PoC.</p>
+            <nav class="ws-tabs" aria-label="Burp-like workspace">
+              <button type="button" data-ws="target" class="active">Target</button>
+              <button type="button" data-ws="repeater">Repeater</button>
+              <button type="button" data-ws="intruder">Intruder</button>
+              <button type="button" data-ws="scanner">Scanner</button>
+              <button type="button" data-ws="ws">WS</button>
+              <button type="button" data-ws="oast">OAST</button>
+            </nav>
+            <div id="ws-target" class="ws-panel active">
+              <div class="target-scope cardish">
+                <div class="card-title">Scope</div>
+                <p class="muted">Текущая цель — URL в адресной строке webview. Анализ и сканирование используют это значение.</p>
+                <dl class="target-dl">
+                  <dt>URL</dt><dd id="targetUrl">—</dd>
+                  <dt>Host</dt><dd id="targetHost">—</dd>
+                </dl>
+                <div class="toolbar">
+                  <button type="button" id="btnTargetAnalyze" class="btn-ico"><svg aria-hidden="true"><use href="#ico-scan"/></svg> Анализ</button>
+                  <button type="button" id="btnTargetScan" class="success btn-ico"><svg aria-hidden="true"><use href="#ico-play"/></svg> Запустить скан</button>
+                  <button type="button" id="btnTargetNmap" class="btn-ico"><svg aria-hidden="true"><use href="#ico-port"/></svg> Nmap host</button>
+                </div>
+              </div>
+              <div class="leak-intel cardish">
+                <div class="card-title">Утечки заголовков / cookies</div>
+                <p class="muted leak-hint">Из MITM-захвата и результатов скана: Set-Cookie флаги, Authorization, чувствительные заголовки.</p>
+                <div class="toolbar leak-tools">
+                  <button type="button" id="btnLeakRefresh">Обновить</button>
+                </div>
+                <div id="leakIntel" class="leak-list muted">Включите MITM, откройте сайт или запустите скан с «Заголовки» / «Cookies».</div>
+              </div>
+              <div class="sitemap cardish">
+                <div class="card-title">Site Map <span id="sitemapMeta" class="badge">—</span></div>
+                <p class="muted leak-hint">Дерево путей из MITM (C→S). Выберите узел → Repeater.</p>
+                <div class="toolbar sitemap-tools">
+                  <button type="button" id="btnSitemapRefresh">Обновить</button>
+                  <button type="button" id="btnSitemapClear">Очистить</button>
+                  <button type="button" id="btnSitemapToRepeater" class="primary">→ Repeater</button>
+                </div>
+                <div id="sitemapTree" class="sitemap-tree muted">Нет путей — включите MITM и походите по цели.</div>
+              </div>
+            </div>
+            <div id="ws-repeater" class="ws-panel" hidden>
+              <p class="muted">Повтор HTTP-запроса (Burp Repeater). API: <code>POST /api/httpclient/send</code></p>
+              <div class="repeater-form">
+                <label>Method <select id="repMethod"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option><option>HEAD</option><option>OPTIONS</option></select></label>
+                <label class="grow">URL <input id="repUrl" type="text" spellcheck="false" placeholder="https://target/api/..." /></label>
+              </div>
+              <label>Headers <textarea id="repHeaders" rows="5" spellcheck="false" placeholder="Content-Type: application/json&#10;Cookie: ..."></textarea></label>
+              <label>Body <textarea id="repBody" rows="6" spellcheck="false"></textarea></label>
+              <div class="toolbar">
+                <button type="button" id="btnRepSend" class="primary">Send</button>
+                <button type="button" id="btnRepFromNet">Из Network</button>
+                <button type="button" id="btnRepToApi">→ API Client</button>
+              </div>
+              <pre id="repResponse" class="rep-out">Ответ появится здесь</pre>
+            </div>
+            <div id="ws-intruder" class="ws-panel" hidden>
+              <p class="muted">Подстановка в <code>§маркеры§</code> (Burp Intruder). API: <code>POST /api/intruder/start</code></p>
+              <label>Raw request
+                <textarea id="intrRaw" rows="10" spellcheck="false" placeholder="GET /api?id=§1§ HTTP/1.1&#10;Host: lab.local&#10;&#10;"></textarea>
+              </label>
+              <div class="intruder-opts">
+                <label>Attack <select id="intrAttack"><option value="sniper">Sniper</option><option value="battering-ram">Battering ram</option><option value="pitchfork">Pitchfork</option><option value="cluster" disabled>Cluster bomb (soon)</option></select></label>
+                <label>Encoding <select id="intrEncoding"><option value="none">none</option><option value="url">URL</option><option value="base64">Base64</option></select></label>
+                <label>Delay ms <input id="intrDelay" type="number" value="0" min="0" step="50" style="width:5em"/></label>
+                <label><input type="checkbox" id="intrViaMitm" /> MITM proxy</label>
+              </div>
+              <label>Payloads (по строке; диапазон <code>1-20</code> или <code>1-100:2</code>)
+                <textarea id="intrPayloads" rows="5" spellcheck="false" placeholder="1&#10;2&#10;test&#10;1-5"></textarea>
+              </label>
+              <div class="toolbar">
+                <button type="button" id="btnIntrStart" class="primary">Start</button>
+                <button type="button" id="btnIntrStop" class="danger" disabled>Stop</button>
+                <button type="button" id="btnIntrFromRep">Из Repeater / HTTP history</button>
+                <span id="intrProgress" class="muted"></span>
+              </div>
+              <div class="intruder-results-wrap">
+                <table class="intruder-table" id="intrTable">
+                  <thead>
+                    <tr>
+                      <th data-sort="position">#</th>
+                      <th data-sort="payload">Payload</th>
+                      <th data-sort="status_code">Status</th>
+                      <th data-sort="length">Length</th>
+                      <th data-sort="time_ms">Time ms</th>
+                      <th>Error</th>
+                    </tr>
+                  </thead>
+                  <tbody id="intrRows"></tbody>
+                </table>
+              </div>
+            </div>
+            <div id="ws-scanner" class="ws-panel" hidden>
+              <div class="opts">
+                <label><input type="checkbox" id="oCrawl" checked /> Обход</label><label><input type="checkbox" id="oPassive" checked /> Пассив</label>
+                <label><input type="checkbox" id="oSqli" checked /> SQLi</label><label><input type="checkbox" id="oXss" checked /> XSS</label>
+                <label><input type="checkbox" id="oLfi" checked /> LFI</label><label><input type="checkbox" id="oDir" checked /> Пути</label>
+                <label><input type="checkbox" id="oCors" checked /> CORS</label><label><input type="checkbox" id="oRedirect" checked /> Redirect</label>
+                <label><input type="checkbox" id="oSens" checked /> Sensitive</label><label><input type="checkbox" id="oHeaders" checked /> Заголовки</label>
+                <label><input type="checkbox" id="oSsl" checked /> TLS</label><label><input type="checkbox" id="oScanProxy" /> MITM proxy</label>
+                <label><input type="checkbox" id="oSecrets" checked /> Секреты</label><label><input type="checkbox" id="oJwt" checked /> JWT</label>
+                <label><input type="checkbox" id="oMethods" checked /> Методы</label><label><input type="checkbox" id="oGraphql" /> GraphQL</label>
+                <label><input type="checkbox" id="oVerifySsl" /> Проверять TLS</label>
+              </div>
+              <div class="scan-settings">
+                <label>Макс. URL <input id="scanMaxUrls" value="120" /></label><label>Глубина <input id="scanDepth" value="2" /></label>
+                <label>Параметры <input id="scanMaxParams" value="12" /></label><label>Задержка <input id="scanDelay" value="0.12" /></label>
+                <label>Таймаут <input id="scanTimeout" value="12" /></label>
+              </div>
+              <div class="toolbar"><button id="btnExportScan">Экспорт JSON</button><button id="btnExportScanHtml">Экспорт HTML</button><button id="btnExpandFindings" class="btn-ico"><svg aria-hidden="true"><use href="#ico-expand"/></svg> Развернуть все</button><button id="btnCollapseFindings" class="btn-ico"><svg aria-hidden="true"><use href="#ico-collapse"/></svg> Свернуть все</button><span id="scanSummary"></span></div>
+              <div id="findings" class="findings findings-scanner"></div>
+              <pre id="findingDetail" class="finding-detail" hidden></pre>
+            </div>
+            <div id="ws-ws" class="ws-panel" hidden>
+              <div class="card-title">WebSocket inspector</div>
+              <p class="muted">Фреймы из MITM: <code>GET /api/http/ws-frames</code> (proto WS).</p>
+              <div class="toolbar">
+                <button type="button" id="btnWsRefresh">Обновить</button>
+                <button type="button" id="btnWsClearView" class="btn-mini">Сбросить фильтр</button>
+                <label class="chk"><input id="wsAutoRefresh" type="checkbox" checked /> Live</label>
+                <span id="wsFrameMeta" class="muted"></span>
+              </div>
+              <div class="table-wrap ws-frame-table"><table>
+                <thead><tr><th>Time</th><th>Dir</th><th>Host</th><th>Path</th><th>Len</th><th>Info</th></tr></thead>
+                <tbody id="wsFrameRows"></tbody>
+              </table></div>
+              <pre id="wsFrameDetail" class="code-editor ws-frame-detail" hidden spellcheck="false"></pre>
+            </div>
+            <div id="ws-oast" class="ws-panel" hidden>
+              <div class="oast-panel cardish">
+                <div class="card-title">Local OAST <span id="oastStatusBadge" class="badge">off</span></div>
+                <p class="muted">HTTP-колбэки на <code>127.0.0.1</code> (лабораторный стенд). DNS OAST — не реализован.</p>
+                <div class="toolbar oast-tools">
+                  <button type="button" id="btnOastStart" class="success">Start</button>
+                  <button type="button" id="btnOastStop" class="danger">Stop</button>
+                  <button type="button" id="btnOastNewId" class="primary">Новый URL</button>
+                  <button type="button" id="btnOastCopyUrl">Копировать URL</button>
+                  <button type="button" id="btnOastHitsRefresh">Обновить hits</button>
+                  <button type="button" id="btnOastHitsClear">Очистить hits</button>
+                </div>
+                <label class="grow">Callback URL <input id="oastUrl" type="text" spellcheck="false" readonly /></label>
+                <div class="table-wrap oast-table"><table>
+                  <thead><tr><th>Time</th><th>Token</th><th>Method</th><th>Path</th><th>Client</th></tr></thead>
+                  <tbody id="oastHitRows"></tbody>
+                </table></div>
+              </div>
+            </div>
+          </div>
+          <div id="tab-weblogs" class="tab"><pre id="logOut"></pre></div>
+          <div id="tab-nmap" class="tab nmap-tab">
+            <p class="nmap-banner muted" role="note"><strong>Nmap — сетевой аудит (sysadmin / pentest).</strong> Только хосты, на которые есть разрешение. Top ports, -sV, scripts.</p>
+            <div id="nmapStatus" class="nmap-status">Nmap: проверка…</div>
+            <div class="scan-settings">
+              <label>Порты <select id="nmapPorts"><option value="top-100">Top 100</option><option value="top-1000">Top 1000</option><option value="all">Все 1-65535</option><option value="custom">Свои</option></select></label>
+              <label>Свои <input id="nmapCustom" placeholder="80,443,8000-9000" /></label>
+              <label><input type="checkbox" id="nmapServices" checked /> -sV версии</label><label title="Только с правами администратора"><input type="checkbox" id="nmapOs" /> -O (admin)</label>
+              <label><input type="checkbox" id="nmapUdp" /> UDP</label>
+              <label>Скрипты <select id="nmapScripts"><option value="">нет</option><option value="default,safe">default,safe</option><option value="vuln">vuln</option><option value="auth,discovery">auth,discovery</option></select></label>
+            </div>
+            <div class="toolbar nmap-tools">
+              <button id="btnNmapRunFull" class="success btn-ico"><svg aria-hidden="true"><use href="#ico-play"/></svg> Запустить Nmap</button>
+              <button id="btnNmapStop" class="danger btn-ico" disabled><svg aria-hidden="true"><use href="#ico-stop"/></svg> Остановить</button>
+            </div>
+            <div class="progress-wrap"><div class="progress-track"><div id="nmapProgressBar" class="progress-bar"></div></div><div id="nmapProgressText" class="progress-label">Ожидание</div></div>
+            <pre id="nmapOut">Выберите профиль и нажмите «Запустить Nmap».</pre>
+          </div>
+          <div id="tab-devtools" class="tab">
+            <div class="toolbar"><button id="btnGuestInfo">Page info</button><button id="btnGuestReloadHard">Hard reload</button><button id="btnGuestClearCache">Clear cache</button><button id="btnGuestClearStorage">Clear storage</button><button id="btnGuestNativeTools">Chrome DevTools</button></div>
+            <pre id="guestInfo" class="dev-info">Browser guest info</pre>
+            <div class="dev-console"><input id="guestJs" placeholder="JavaScript in page, e.g. document.title" /><button id="btnGuestExec">Run JS</button></div>
+            <pre id="guestConsole">Console and navigation events</pre>
+          </div>
+          <div id="tab-help" class="tab help-tab"><pre id="helpOut">Загрузка справки…</pre></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="page-agent" class="page">
+      <div class="page-head">
+        <div><h1>Agent / MCP</h1><p>Живой state для Cursor · MCP: <code>python -m pnm.mcp</code></p></div>
+        <div class="toolbar">
+          <button id="btnAgentRefresh" class="primary">Обновить state</button>
+          <button id="btnAgentSnapshot">Снимок UI</button>
+          <button id="btnAgentCopyMcp">Copy MCP config</button>
+        </div>
+      </div>
+      <div class="split two">
+        <pre id="agentStateOut" class="card fill">Agent state…</pre>
+        <div class="card fill agent-help">
+          <div class="card-title">Подключение</div>
+          <pre id="agentMcpSnippet" class="code-block"></pre>
+          <p class="hint-block">Token (опционально): env <code>PNM_AGENT_TOKEN</code> → заголовок <code>X-PNM-Token</code> на <code>/api/agent/*</code>.</p>
+          <div class="card-title">Последние действия</div>
+          <pre id="agentActionsOut" class="code-block">—</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-logs" class="page">
+      <div class="page-head"><div><h1>Лог приложения</h1><p>Backend, capture, proxy, IP/URL и scanner</p></div><div class="toolbar"><button id="btnExportLogs">Export log</button><button id="btnCopyLogs">Copy all</button></div></div>
+      <pre id="appLogOut" class="card fill"></pre>
+    </section>
+  </main>
+  <script src="i18n.js"></script>
+  <script src="pnm-select.js"></script>
+  <script src="app.js"></script>
+  <script src="pages/sessions.js"></script>
+  <script src="pages/dock.js"></script>
+  <script src="pages/monitor.js"></script>
+  <script src="pages/systemnet.js"></script>
+  <script src="pages/packets.js"></script>
+  <script src="pages/network.js"></script>
+  <script src="pages/http.js"></script>
+  <script src="pages/stats.js"></script>
+  <script src="pages/proxy.js"></script>
+  <script src="pages/rules.js"></script>
+  <script src="pages/interceptor.js"></script>
+  <script src="pages/lab.js"></script>
+  <script src="pages/files.js"></script>
+  <script src="pages/logs.js"></script>
+  <script src="pages/web.js"></script>
+  <script src="pages/httpclient.js"></script>
+  <script src="pages/agent.js"></script>
+  <script src="pages/shells.js"></script>
+  <script src="app-boot.js"></script>
+</body>
+</html>

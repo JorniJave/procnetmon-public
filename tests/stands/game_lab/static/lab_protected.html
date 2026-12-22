@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Coin Forge Protected — lab</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="wrap lab">
+    <header>
+      <div>
+        <h1>Protected clicker</h1>
+        <p class="sub">:18101 · сервер доверяет только себе · сравни с открытым :18100</p>
+      </div>
+      <a href="/">← кликер</a>
+    </header>
+    <div class="card">
+      <h2>Что закрыто</h2>
+      <ul>
+        <li><code>gain</code> / огромный <code>n</code> в click — reject / clamp</li>
+        <li><code>price</code> в buy — игнорируется, только fair server price</li>
+        <li><code>/api/sync</code> — 403</li>
+        <li><code>/api/transfer</code> — 403</li>
+        <li><code>/api/debug</code> — без ключей и промо</li>
+        <li>promo только <code>PNM</code> (+50)</li>
+        <li>rate limit ~25 click/sec</li>
+      </ul>
+      <h2>Обходы для теста</h2>
+      <ul>
+        <li>Сравни Intruder на :18100 vs :18101</li>
+        <li>Попробуй те же payloads — здесь должны отвалиться</li>
+        <li>Флаг сессии: <code>flag{protect_mode}</code></li>
+      </ul>
+    </div>
+  </div>
+</body>
+</html>

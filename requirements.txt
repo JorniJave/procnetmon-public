@@ -1,0 +1,14 @@
+cryptography>=42
+brotli>=1.1
+# optional: live NIC sniff + pcapng import
+scapy>=2.5
+# optional: JPEG/WebP preview in HTTP tab
+pillow>=10
+# Electron UI API
+fastapi>=0.115
+uvicorn>=0.32
+httpx>=0.27
+# optional: Cursor / Claude MCP (python -m pnm.mcp)
+mcp>=1.0
+# optional: HTTP/2 MITM (PNM_HTTP2=1, default on)
+h2>=4.1

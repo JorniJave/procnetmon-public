@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Wiki ProcNetMon — установка, модули, MITM, Agent и правила безопасного использования."
+    />
+    <title>Wiki · ProcNetMon</title>
+    <link rel="icon" href="assets/app-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="wiki-page">
+    <a class="skip" href="#wiki-main">К содержимому</a>
+
+    <header class="global-nav">
+      <div class="global-nav__inner">
+        <a class="global-nav__brand" href="index.html" aria-label="ProcNetMon">
+          <img src="assets/app-icon.png" alt="" width="14" height="14" />
+        </a>
+        <nav class="global-nav__links" aria-label="Разделы">
+          <a href="index.html#monitor">Монитор</a>
+          <a href="index.html#mitm">MITM</a>
+          <a href="index.html#lab">Web Lab</a>
+          <a href="wiki.html" aria-current="page">Wiki</a>
+          <a href="index.html#download">Скачать</a>
+        </nav>
+        <a class="btn-buy global-nav__buy" href="index.html#download">Скачать</a>
+        <button
+          class="nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label="Меню"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <a href="index.html#monitor">Монитор</a>
+      <a href="index.html#mitm">MITM</a>
+      <a href="index.html#lab">Web Lab</a>
+      <a href="wiki.html">Wiki</a>
+      <a class="btn-buy" href="index.html#download">Скачать установщик</a>
+    </div>
+
+    <div class="local-nav">
+      <div class="local-nav__inner">
+        <div class="local-nav__title">ProcNetMon Wiki</div>
+        <nav class="local-nav__links" aria-label="Wiki">
+          <a href="index.html">Обзор</a>
+          <a class="is-active" href="wiki.html">Wiki</a>
+          <a href="index.html#download">Скачать</a>
+        </nav>
+      </div>
+    </div>
+
+    <header class="wiki-hero">
+      <p class="wiki-hero__eyebrow">Документация</p>
+      <h1>Wiki ProcNetMon</h1>
+      <p>
+        Установка, модули, MITM, rewrite, Agent и правила использования.
+        Только Windows · только Setup-установщик.
+      </p>
+    </header>
+
+    <main id="wiki-main" class="wiki-layout">
+      <nav class="wiki-toc" aria-label="Содержание">
+        <a href="#start">Быстрый старт</a>
+        <a href="#modules">Модули</a>
+        <a href="#mitm">MITM и Lab CA</a>
+        <a href="#rewrite">Rewrite</a>
+        <a href="#weblab">Web Lab</a>
+        <a href="#agent">Agent / MCP</a>
+        <a href="#ports">Порты и данные</a>
+        <a href="#disclaimer">Ответственность</a>
+      </nav>
+
+      <div class="wiki-content">
+        <article class="wiki-card" id="start">
+          <h2>Быстрый старт</h2>
+          <ol>
+            <li>Скачайте <strong>ProcNetMon-Setup-2.0.0.exe</strong> с главной страницы.</li>
+            <li>Установите через NSIS Setup-установщик.</li>
+            <li>Запустите ProcNetMon. При запросе UAC подтвердите — нужно для pktmon.</li>
+            <li>Выберите процесс (PID) или укажите путь к <code>.exe</code> и стартуйте мониторинг.</li>
+          </ol>
+          <div class="wiki-callout">
+            Рекомендуется: Npcap для live sniff, Wireshark для PCAP, nmap для Web Lab.
+          </div>
+        </article>
+
+        <article class="wiki-card" id="modules">
+          <h2>Модули</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Вкладка</th>
+                <th>Назначение</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Монитор</td>
+                <td>Запуск / attach процесса, TCP/UDP, DNS, дочерние процессы</td>
+              </tr>
+              <tr>
+                <td>Пакеты</td>
+                <td>Список, hex, display filter, follow-stream, PCAP</td>
+              </tr>
+              <tr>
+                <td>HTTP</td>
+                <td>MITM пары запрос/ответ, JSON / Raw / Probe / Replay</td>
+              </tr>
+              <tr>
+                <td>API Client</td>
+                <td>Коллекции запросов, Send ×N через MITM</td>
+              </tr>
+              <tr>
+                <td>Прокси / Правила</td>
+                <td>Статус :8888, Lab CA, rewrite rules</td>
+              </tr>
+              <tr>
+                <td>Файлы / Стат</td>
+                <td>Live-watch файлов, conversations, endpoints</td>
+              </tr>
+              <tr>
+                <td>Web Lab</td>
+                <td>Браузер WebView2 + pentest / nmap / DevTools</td>
+              </tr>
+              <tr>
+                <td>Agent</td>
+                <td>MCP-мост и действия из Cursor</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="wiki-card" id="mitm">
+          <h2>MITM и Lab CA</h2>
+          <p>
+            Встроенный HTTP(S) proxy слушает <code>127.0.0.1:8888</code>.
+            Для HTTPS используется локальный Lab CA: сертификат ставится в
+            хранилище доверенных для лабораторной расшифровки.
+          </p>
+          <ul>
+            <li>SSLKEYLOG пишется в ProgramData для совместимости с Wireshark.</li>
+            <li>Pinning и античит, игнорирующий <code>HTTP_PROXY</code>, тулза сама не обходит.</li>
+            <li>Сценарий — авторизованная отладка своего приложения, не чужих защит.</li>
+          </ul>
+          <pre>Proxy  127.0.0.1:8888
+API    127.0.0.1:8765
+Data   C:\ProgramData\ProcNetMon\</pre>
+        </article>
+
+        <article class="wiki-card" id="rewrite">
+          <h2>Rewrite</h2>
+          <p>
+            Правила лежат в <code>C:\ProgramData\ProcNetMon\rules.json</code>.
+            Доступные действия:
+          </p>
+          <ul>
+            <li><code>replace</code> / <code>regex</code> — текстовая подмена</li>
+            <li><code>json</code> — правка JSON-полей</li>
+            <li><code>status</code> — код ответа</li>
+            <li><code>delay</code> / <code>drop</code> — задержка или отбрасывание</li>
+            <li><code>file</code> / <code>pass</code> — отдача файла или пропуск</li>
+          </ul>
+          <p>Hits по каждому правилу видны во вкладке Правила.</p>
+        </article>
+
+        <article class="wiki-card" id="weblab">
+          <h2>Web Lab</h2>
+          <p>
+            Встроенный браузер (WebView2) ходит через MITM. Справа — Site Info,
+            pentest-находки, логи хоста, nmap и справка по типовым векторам.
+          </p>
+          <ul>
+            <li><strong>Анализ страницы</strong> — fingerprint CMS / headers / cookies</li>
+            <li><strong>Сканировать</strong> — проверки текущего URL</li>
+            <li><strong>Nmap хост</strong> — top ports + <code>-sV</code> (nmap в PATH)</li>
+          </ul>
+          <div class="wiki-callout">
+            XHR из Network можно перетащить в API Client для повторных запросов.
+          </div>
+        </article>
+
+        <article class="wiki-card" id="agent">
+          <h2>Agent / MCP</h2>
+          <p>
+            MCP-сервер поднимается как <code>python -m pnm.mcp</code> и подключается
+            к API <code>http://127.0.0.1:8765</code>. Из Cursor можно читать live state,
+            правила, HTTP-пары и запускать действия агента.
+          </p>
+          <pre>{
+  "mcpServers": {
+    "ProcNetMon": {
+      "command": "python",
+      "args": ["-m", "pnm.mcp"],
+      "env": { "PNM_API": "http://127.0.0.1:8765" }
+    }
+  }
+}</pre>
+        </article>
+
+        <article class="wiki-card" id="ports">
+          <h2>Порты и данные</h2>
+          <table>
+            <tbody>
+              <tr>
+                <th>API</th>
+                <td><code>127.0.0.1:8765</code> — FastAPI backend</td>
+              </tr>
+              <tr>
+                <th>Proxy</th>
+                <td><code>127.0.0.1:8888</code> — MITM HTTP(S)</td>
+              </tr>
+              <tr>
+                <th>Данные</th>
+                <td>
+                  <code>C:\ProgramData\ProcNetMon\</code> —
+                  CA, rules.json, live.pcap, sslkeys, логи
+                </td>
+              </tr>
+              <tr>
+                <th>Дистрибутив</th>
+                <td>Только <code>ProcNetMon-Setup-2.0.0.exe</code> (NSIS)</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="wiki-card" id="disclaimer">
+          <h2>Снятие ответственности</h2>
+          <p>
+            ProcNetMon — лабораторный инструмент для законной отладки и анализа
+            сетевого трафика <strong>своего</strong> программного обеспечения
+            при наличии соответствующего разрешения.
+          </p>
+          <div class="wiki-callout wiki-callout--warn">
+            Разработчик приложения <strong>не несёт ответственности</strong>, если
+            пользователь применяет тулзу во вредоносных, незаконных, неэтичных
+            или неавторизованных целях: взлом чужих систем, обход защит без
+            разрешения, вмешательство в чужой трафик, мошенничество и любые
+            иные злоупотребления. Вся ответственность лежит на пользователе.
+          </div>
+          <p style="margin-top: 14px">
+            Используя ProcNetMon, вы подтверждаете, что действуете в рамках закона
+            и имеете право тестировать целевое ПО.
+          </p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer__grid">
+        <div>
+          <h3>ProcNetMon</h3>
+          <p>Wiki · v2.0 · Windows x64 · только Setup</p>
+        </div>
+        <div>
+          <h3>Ссылки</h3>
+          <ul>
+            <li><a href="index.html">Главная</a></li>
+            <li><a href="index.html#download">Скачать установщик</a></li>
+            <li><a href="#disclaimer">Ответственность</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Лицензия</h3>
+          <ul>
+            <li>MIT</li>
+            <li>Lab use only</li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer__legal">
+        Copyright © ProcNetMon. Разработчик не отвечает за незаконное использование.
+      </p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+      (() => {
+        const links = [...document.querySelectorAll(".wiki-toc a")];
+        const sections = links
+          .map((a) => document.querySelector(a.getAttribute("href")))
+          .filter(Boolean);
+        const sync = () => {
+          let current = sections[0]?.id;
+          for (const sec of sections) {
+            if (sec.getBoundingClientRect().top <= 120) current = sec.id;
+          }
+          links.forEach((a) => {
+            a.classList.toggle("is-active", a.getAttribute("href") === `#${current}`);
+          });
+        };
+        window.addEventListener("scroll", sync, { passive: true });
+        sync();
+      })();
+    </script>
+  </body>
+</html>

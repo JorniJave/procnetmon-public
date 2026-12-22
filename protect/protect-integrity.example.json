@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "createdAt": "build-time",
+  "algorithm": "sha256",
+  "files": {
+    "ProcNetMon.exe": "REPLACE_WITH_SHA256",
+    "resources\\app.asar": "REPLACE_WITH_SHA256",
+    "resources\\app\\pnm\\__main__.py": "REPLACE_WITH_SHA256",
+    "resources\\app\\pnm\\app\\main.py": "REPLACE_WITH_SHA256"
+  }
+}

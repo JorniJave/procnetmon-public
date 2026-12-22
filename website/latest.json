@@ -1,0 +1,8 @@
+{
+  "version": "2.1.1",
+  "min_version": "2.1.1",
+  "force": true,
+  "url": "https://procnetmon.xyz/api/v1/dl/setup",
+  "notes": "2.1.1: fixed bundled pnm-api (sessions/processes, version sync), denser monitor dock, frameless pane pop-out, liquid-glass loader, game_lab stands, bat/python launch fixes.",
+  "sha256": "a980d8a4b6a37f3ef2b13095be2742342bd053fcb03b5a216c124e7126faa611"
+}

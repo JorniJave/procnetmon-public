@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "createdAt": "2026-12-10T11:42:10.369Z",
+  "algorithm": "sha256",
+  "files": {
+    "main.cjs": "8912e326be8e8100bf5809acc7c5333e7cb803209a10eaee801f35efbf908c74",
+    "telemetry.cjs": "78ecf5f469202b34bd7f85dd122d792299fc17c9740e7251fec9b9180e7329c5",
+    "update.cjs": "30f23b885e1101a4e776300f3863c3753883d7f2a584834000a363e4c2f3f6d4",
+    "preload.cjs": "3b4cd22a512b4bde3bc040d431f0cb270db5245b2891710ccb432afee14bbbc5",
+    "preload-loader.cjs": "a2d49f4cafa14b8bf658f263b041b0aafe3b198eaa9c043f366142fc0214f49c",
+    "package.json": "205cadabe8821e21e71a44c8a4c5756909b7f989cd2e03e16cb92af773e33c51",
+    "renderer/index.html": "d57e45394829c3e4238f28dd906f5b53bbc5c956f5edb32b0e42705717c297c9",
+    "renderer/loader.html": "54cb9b987633f4c7e8066f06dbd47ab908d7317024dcd6cb79941d6eb85fdaf9",
+    "renderer/app.js": "d59ed47835a6066690e9c19ef0f3eee1ba1064826c0c1033c5ad83b47146eb7d",
+    "renderer/app-boot.js": "26ef95f3366e741372cd792a54b5e9c2d2ed2fb2386f82ecfd5349c52c1d0a41",
+    "renderer/pnm-select.js": "8fcf177df54d1bf19f9a0afa6c089ae971cb5c085164b61c0bd139a3396bb3ed",
+    "renderer/styles.css": "941e840c0b9331ce844c1d3ceeb71094fe1fcee5dca8c1fdc871958b5c79fbea"
+  }
+}

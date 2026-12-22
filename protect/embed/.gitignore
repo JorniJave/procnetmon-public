@@ -1,0 +1,3 @@
+# Optional: uncomment to keep seal key out of git (then rebuild loader+seal together)
+# seal_key.hex
+# seal_key.h

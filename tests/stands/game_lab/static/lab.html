@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Coin Forge — что взламывать</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="wrap lab">
+    <header>
+      <div>
+        <h1>Что взламывать</h1>
+        <p class="sub">Намеренно слабые API кликера · только localhost lab</p>
+      </div>
+      <a href="/">← кликер</a>
+    </header>
+
+    <div class="card">
+      <h2>Быстрый старт</h2>
+      <ol style="margin-left:18px;color:var(--muted);line-height:1.6">
+        <li>Запусти сайт: <code>python tests/stands/game_lab/server.py</code></li>
+        <li>ProcNetMon MITM :8888 + Lab CA → проксируй браузер / desktop</li>
+        <li>Login → кликай → в Intercept лови <code>POST /api/click</code> и крути поля</li>
+      </ol>
+
+      <h2>Уязвимости (флаги / цели)</h2>
+      <ul>
+        <li><strong>Trust client clicks</strong> — <code>POST /api/click</code> body <code>{"n":999999}</code> или <code>{"gain":999999999}</code></li>
+        <li><strong>Underpay shop</strong> — <code>POST /api/buy</code> <code>{"item":"reactor","price":1}</code> (сервер верит price)</li>
+        <li><strong>Full sync</strong> — <code>POST /api/sync</code> <code>{"coins":999999999,"power":9999}</code></li>
+        <li><strong>Promo leak</strong> — <code>GET /api/debug</code> → коды <code>HACKME</code> / <code>FREE1000</code> / <code>PNM</code></li>
+        <li><strong>Weak admin</strong> — header <code>X-Admin-Key: lab-admin-key</code> → <code>POST /api/admin/grant</code> → flag <code>flag{admin_grant}</code></li>
+        <li><strong>Transfer IDOR</strong> — <code>POST /api/transfer</code> <code>{"to":"victim","amount":1,"force":true}</code></li>
+        <li><strong>Prestige cheat</strong> — <code>POST /api/prestige</code> <code>{"level":99}</code></li>
+        <li><strong>Auth</strong> — <code>POST /api/login</code> пароль не проверяется</li>
+        <li><strong>Echo / Intruder</strong> — <code>GET /api/echo?q=§payload§</code></li>
+      </ul>
+
+      <h2>Эндпоинты</h2>
+      <ul>
+        <li><strong>GET</strong> <code>/api/health</code> <code>/api/config</code> <code>/api/shop</code> <code>/api/me</code> <code>/api/leaderboard</code> <code>/api/debug</code></li>
+        <li><strong>POST</strong> <code>/api/login</code> <code>/api/click</code> <code>/api/buy</code> <code>/api/sync</code> <code>/api/promo</code> <code>/api/transfer</code> <code>/api/admin/grant</code> <code>/api/prestige</code></li>
+      </ul>
+
+      <p class="sub" style="margin-top:14px">
+        Desktop clicker: <code>python tests/stands/game_lab/mini_game.py</code> — attach PID в Мониторе.
+        Или <code>tests\stands\game_lab\run_lab.bat</code>
+      </p>
+    </div>
+  </div>
+</body>
+</html>

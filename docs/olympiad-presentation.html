@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ProcNetMon — ВСОШ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #152033;
+    --muted: #4a5568;
+    --paper: #f7f9fc;
+    --card: #ffffff;
+    --line: #d5dde8;
+    --navy: #1e3a5f;
+    --accent: #1f7a6c;
+    --accent-soft: #e6f3f0;
+    --warn-bg: #fff6e8;
+    --warn-line: #e0c48a;
+    --shadow: 0 10px 28px rgba(21, 32, 51, 0.08);
+  }
+  html, body { height: 100%; margin: 0; background: #c8d0dc; color: var(--ink); }
+  body {
+    font-family: Manrope, "Segoe UI", Arial, sans-serif;
+    overflow: hidden;
+  }
+  .deck {
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+  .slide {
+    display: flex; flex-direction: column;
+    height: 100%; box-sizing: border-box;
+    padding: 3vh 4vw 6.2vh;
+    background:
+      linear-gradient(180deg, #eef3f8 0%, var(--paper) 42%, var(--paper) 100%);
+    overflow: hidden;
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    transform: translateX(40px);
+  }
+  .slide::before {
+    content: "";
+    position: absolute; left: 0; top: 0; bottom: 0; width: 10px;
+    background: linear-gradient(180deg, var(--navy), var(--accent));
+  }
+  .slide.on {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 2;
+    transform: translateX(0);
+  }
+  .slide.leave-left {
+    opacity: 0;
+    transform: translateX(-56px);
+    z-index: 1;
+    transition: opacity 0.38s ease, transform 0.38s ease;
+  }
+  .slide.leave-right {
+    opacity: 0;
+    transform: translateX(56px);
+    z-index: 1;
+    transition: opacity 0.38s ease, transform 0.38s ease;
+  }
+  .slide.enter-from-right {
+    animation: slideInFromRight 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .slide.enter-from-left {
+    animation: slideInFromLeft 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes slideInFromRight {
+    from { opacity: 0; transform: translateX(56px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes slideInFromLeft {
+    from { opacity: 0; transform: translateX(-56px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slide, .slide.leave-left, .slide.leave-right,
+    .slide.enter-from-right, .slide.enter-from-left {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+  .slide > * { position: relative; z-index: 1; }
+
+  h1, h2 {
+    font-family: Literata, Georgia, "Times New Roman", serif;
+    font-optical-sizing: auto;
+    color: var(--navy);
+    letter-spacing: -0.01em;
+  }
+  h1 {
+    font-size: clamp(26px, 3.3vw, 40px);
+    margin: 0 0 0.35em; font-weight: 700; line-height: 1.2;
+  }
+  h2 {
+    font-size: clamp(24px, 2.7vw, 34px);
+    margin: 0 0 0.55em; font-weight: 700;
+    display: flex; align-items: baseline; gap: 0.45em;
+  }
+  h2::after {
+    content: "";
+    flex: 1; height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    transform: translateY(-0.15em);
+  }
+  p, li, td, th {
+    font-size: clamp(16px, 1.55vw, 21px);
+    line-height: 1.38;
+    margin: 0.28em 0;
+  }
+  ul, ol { margin: 0.35em 0 0 1.15em; padding: 0; }
+  li { margin: 0.28em 0; }
+  .muted { color: var(--muted); font-size: clamp(14px, 1.35vw, 17px); }
+  .gap { height: 0.7em; }
+
+  /* title */
+  .title-slide { text-align: center; }
+  .title-top {
+    margin-top: 1vh;
+    padding: 0.9em 1.2em;
+    border: 1px solid var(--line);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    border-radius: 12px;
+  }
+  .title-top p { margin: 0.15em 0; color: var(--muted); font-weight: 600; }
+  .title-mid {
+    flex: 1; display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+  }
+  .badge {
+    display: inline-block;
+    background: var(--accent-soft); color: var(--accent);
+    border: 1px solid #b9ddd5; border-radius: 999px;
+    padding: 0.25em 0.85em; font-size: clamp(13px, 1.2vw, 15px);
+    font-weight: 700; margin-bottom: 0.8em;
+  }
+  .title-card {
+    max-width: 52rem; width: 100%;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 1.4em 1.6em 1.5em;
+  }
+  .title-card h1 { text-align: center; }
+  .meta-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.7em;
+    margin-top: 1.1em; text-align: left;
+  }
+  .meta-grid div {
+    background: #f3f6fa; border-radius: 10px; padding: 0.7em 0.85em;
+    border: 1px solid var(--line);
+  }
+  .meta-grid span {
+    display: block; color: var(--muted);
+    font-size: clamp(12px, 1.15vw, 14px); font-weight: 600; margin-bottom: 0.2em;
+  }
+  .meta-grid b { font-size: clamp(15px, 1.4vw, 18px); font-weight: 700; }
+  .title-bot { margin-top: 1.2em; }
+
+  /* content helpers */
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 0.95em 1.1em;
+  }
+  .callout {
+    margin-top: 0.7em;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-line);
+    border-left: 5px solid #d4a017;
+    border-radius: 10px;
+    padding: 0.7em 0.9em;
+  }
+  .callout b { color: #8a6500; }
+
+  table {
+    width: 100%; border-collapse: separate; border-spacing: 0;
+    margin-top: 0.2em; table-layout: fixed;
+    border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+    background: var(--card); box-shadow: var(--shadow);
+  }
+  th, td {
+    padding: 0.48em 0.7em; vertical-align: top; text-align: left;
+    font-size: clamp(14px, 1.35vw, 18px); line-height: 1.3;
+    border-bottom: 1px solid var(--line);
+  }
+  tr:last-child td { border-bottom: 0; }
+  th {
+    background: var(--navy); color: #fff; width: 26%;
+    font-weight: 700; border-bottom: 0;
+  }
+  tr:nth-child(even) td { background: #f5f8fb; }
+  td:first-child { font-weight: 700; color: var(--navy); width: 26%; }
+
+  .scheme {
+    font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+    font-size: clamp(14px, 1.4vw, 18px);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0.9em 1em;
+    background: #0f1b2d;
+    color: #d7e6ff;
+    white-space: pre-wrap; line-height: 1.45;
+    box-shadow: var(--shadow);
+    margin: 0.2em 0 0.55em;
+  }
+  .cap {
+    font-size: clamp(13px, 1.25vw, 16px);
+    color: var(--muted); margin: 0.2em 0 0.5em;
+  }
+
+  .fig {
+    flex: 1; min-height: 0; display: grid;
+    grid-template-columns: 1.4fr 0.85fr; gap: 1.1vw;
+    align-items: stretch; margin-top: 0.15em;
+  }
+  .fig-img {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #0b1220;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; min-height: 0;
+    box-shadow: var(--shadow);
+  }
+  .fig-img img {
+    max-width: 100%; max-height: 100%;
+    object-fit: contain; display: block;
+  }
+  .fig-leg {
+    display: flex; flex-direction: column; justify-content: center; gap: 0.55em;
+  }
+  .fig-leg .item {
+    display: grid; grid-template-columns: 1.7em 1fr; gap: 0.55em;
+    align-items: start;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0.55em 0.65em;
+    box-shadow: 0 4px 12px rgba(21, 32, 51, 0.04);
+  }
+  .n {
+    width: 1.55em; height: 1.55em;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: clamp(13px, 1.2vw, 16px);
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .fig-leg .item span:last-child {
+    font-size: clamp(14px, 1.3vw, 17px);
+    line-height: 1.3;
+  }
+
+  .steps {
+    counter-reset: step;
+    list-style: none; margin-left: 0;
+    display: grid; gap: 0.45em;
+  }
+  .steps li {
+    counter-increment: step;
+    display: grid; grid-template-columns: 2em 1fr; gap: 0.7em;
+    align-items: start;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0.55em 0.75em;
+    box-shadow: 0 4px 12px rgba(21, 32, 51, 0.04);
+  }
+  .steps li::before {
+    content: counter(step);
+    width: 1.7em; height: 1.7em;
+    border-radius: 50%;
+    background: var(--navy); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.9em;
+  }
+
+  .thanks {
+    flex: 1; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; text-align: center;
+  }
+  .thanks .title-card { max-width: 36rem; }
+
+  .footer {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 18px;
+    font-size: 13px; color: #e8eef6;
+    background: var(--navy);
+  }
+  .footer #pos {
+    background: rgba(255,255,255,0.12);
+    padding: 0.15em 0.7em; border-radius: 999px;
+  }
+
+  @media (max-width: 980px) {
+    .fig { grid-template-columns: 1fr; }
+    .meta-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<section class="slide on title-slide">
+  <div class="title-top">
+    <p>Всероссийская олимпиада школьников</p>
+    <p>Муниципальный этап · Информатика (информационная безопасность)</p>
+  </div>
+  <div class="title-mid">
+    <div class="title-card">
+      <div class="badge">Презентация проекта</div>
+      <h1>ProcNetMon — подмена и анализ HTTP/HTTPS-трафика приложения для поиска и закрытия уязвимостей</h1>
+      <div class="meta-grid">
+        <div><span>Автор</span><b>Исаков Лев Романович</b></div>
+        <div><span>Класс</span><b>9 «Б»</b></div>
+        <div><span>Версия</span><b>ProcNetMon 2.1.1</b></div>
+      </div>
+    </div>
+    <p class="title-bot muted">2025 / 2026 учебный год</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>1. Откуда взялась идея</h2>
+  <div class="panel">
+    <p>Проект начинался с конкретной задачи: разобрать <b>сетевой обмен одной игры (приложения)</b> с сервером.</p>
+    <p>Нужно было видеть HTTP/HTTPS-запросы и ответы, <b>подменять</b> их в лаборатории и проверять, как клиент и сервер реагируют — так ищут логические ошибки и уязвимости в протоколе приложения.</p>
+    <p>Дальше инструмент вырос: не только «подслушал и подменил», а полный контур <b>пентест-анализа</b> выбранного процесса в Windows.</p>
+  </div>
+  <div class="callout">
+    <p><b>Суть:</b> привязка к одному процессу → перехват трафика → подмена → проверка гипотезы об уязвимости → фиксация результата.</p>
+    <p><b>Важно:</b> только своё приложение / учебный стенд или работа с разрешением владельца.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>2. Цель и задачи</h2>
+  <div class="panel">
+    <p><b>Цель:</b> создать программу ProcNetMon для подмены и анализа HTTP/HTTPS-трафика приложения, чтобы находить уязвимости в логике обмена с сервером и проводить пентест-анализ клиента на Windows.</p>
+  </div>
+  <p style="margin-top:0.7em"><b>Задачи:</b></p>
+  <ol class="steps">
+    <li>запускать или цеплять нужный процесс (игру / клиент) и направлять его трафик в учебный прокси;</li>
+    <li>видеть расшифрованный HTTP/HTTPS-обмен (Lab CA) и разбирать тела запросов/ответов;</li>
+    <li>подменять запросы и ответы правилами rewrite и проверять реакцию приложения;</li>
+    <li>повторять и уточнять атаки через API Client (повтор запросов);</li>
+    <li>дополнить анализ: монитор соединений, Web Lab / сканер на учебных стендах, сохранение сессии.</li>
+  </ol>
+</section>
+
+<section class="slide">
+  <h2>3. Основные термины</h2>
+  <table>
+    <tr><th>Термин</th><th>Определение</th></tr>
+    <tr><td>Процесс, PID</td><td>Запущенная программа. PID (Process ID) — её номер в системе.</td></tr>
+    <tr><td>Трафик</td><td>Данные, которые процесс отправляет и получает по сети.</td></tr>
+    <tr><td>Пакет</td><td>Отдельный фрагмент сетевых данных.</td></tr>
+    <tr><td>HTTP / HTTPS</td><td>Протоколы обмена с сайтами. HTTPS — с шифрованием.</td></tr>
+    <tr><td>Прокси</td><td>Посредник: трафик идёт сначала в программу, затем на сервер.</td></tr>
+    <tr><td>MITM (учебный)</td><td>Перехват через свой прокси и сертификат Lab CA, чтобы читать и менять HTTPS.</td></tr>
+    <tr><td>Подмена (rewrite)</td><td>Намеренная замена запроса/ответа — главный способ проверить уязвимость логики.</td></tr>
+    <tr><td>Пентест</td><td>Проверка приложения на слабые места: подмена полей, повтор запросов, обход проверок на клиенте.</td></tr>
+    <tr><td>API (внутри PNM)</td><td>Служебный интерфейс окна (порт 8765/8766); не путать с API игры.</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <h2>4. Используемые технологии</h2>
+  <table>
+    <tr><th>Название</th><th>Что это</th></tr>
+    <tr><td>Electron</td><td>платформа (оболочка окна на HTML/CSS/JS; так же устроены VS Code и Discord)</td></tr>
+    <tr><td>JavaScript / HTML / CSS</td><td>языки и технологии разметки и стиля интерфейса</td></tr>
+    <tr><td>Python</td><td>язык программирования серверной части</td></tr>
+    <tr><td>FastAPI</td><td>библиотека (фреймворк) для HTTP API на Python</td></tr>
+    <tr><td>PyInstaller</td><td>инструмент упаковки Python-программы в pnm-api.exe</td></tr>
+    <tr><td>Npcap</td><td>драйвер/библиотека захвата пакетов в Windows</td></tr>
+    <tr><td>nmap</td><td>программа сканирования портов (в комплекте поставки)</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <h2>5. Структура программы</h2>
+  <div class="scheme">Окно (Electron)
+   └─ кнопка «Запустить» в loader
+        └─ API (Python / FastAPI), порт 8765 или 8766
+             ├─ учебный прокси MITM, порт 8888
+             ├─ список процессов, соединения, правила
+             └─ данные пользователя: сертификаты, rules, sessions</div>
+  <p class="cap">Рисунок 1. Уровни программы (интерфейс → API → прокси и данные).</p>
+  <div class="panel">
+    <p>Сначала цепочка «процесс → прокси → подмена», затем вокруг неё выросли монитор, трафик, Web Lab и стенды. В поставке 2.1.1: <b>pnm-api.exe</b>, nmap, game_lab. Сайт: procnetmon.xyz.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>6. Экран запуска (loader)</h2>
+  <div class="fig">
+    <div class="fig-img"><img src="ProcNetMon-olympiad-slides/01-loader.png" alt="Loader" /></div>
+    <div class="fig-leg">
+      <p class="cap"><b>Рисунок 2.</b> Стартовое окно.</p>
+      <div class="item"><span class="n">1</span><span>Заголовок и краткое назначение программы</span></div>
+      <div class="item"><span class="n">2</span><span>Порты API и MITM (можно изменить до запуска)</span></div>
+      <div class="item"><span class="n">3</span><span>Кнопка «Запустить» — после неё стартует API</span></div>
+      <div class="item"><span class="n">4</span><span>Integrity ok — контрольные суммы файлов сборки совпали</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>7. Вкладка «Монитор»</h2>
+  <div class="fig">
+    <div class="fig-img"><img src="ProcNetMon-olympiad-slides/02-monitor.png" alt="Монитор" /></div>
+    <div class="fig-leg">
+      <p class="cap"><b>Рисунок 3.</b> Выбор процесса и соединения.</p>
+      <div class="item"><span class="n">1</span><span>Верхнее меню разделов (Монитор, Трафик, Подмена…)</span></div>
+      <div class="item"><span class="n">2</span><span>Список процессов: имя и PID</span></div>
+      <div class="item"><span class="n">3</span><span>Таблица соединений выбранного процесса</span></div>
+      <div class="item"><span class="n">4</span><span>Сайты / ссылки и блок Intel (DNS, geo)</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>8. Вкладка «Трафик»</h2>
+  <div class="fig">
+    <div class="fig-img"><img src="ProcNetMon-olympiad-slides/05-traffic.png" alt="Трафик" /></div>
+    <div class="fig-leg">
+      <p class="cap"><b>Рисунок 4.</b> Пакеты и HTTP history.</p>
+      <div class="item"><span class="n">1</span><span>Фильтр отображения (http, dns, tcp…)</span></div>
+      <div class="item"><span class="n">2</span><span>Режимы «пакеты» / «HTTP history»</span></div>
+      <div class="item"><span class="n">3</span><span>Экспорт, Wireshark, Follow Stream</span></div>
+      <div class="item"><span class="n">4</span><span>Просмотр содержимого и hex-дамп</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>9. Вкладка «Запрос» (API Client)</h2>
+  <div class="fig">
+    <div class="fig-img"><img src="ProcNetMon-olympiad-slides/03-api-client.png" alt="API Client" /></div>
+    <div class="fig-leg">
+      <p class="cap"><b>Рисунок 5.</b> Ручная отправка HTTP-запроса.</p>
+      <div class="item"><span class="n">1</span><span>Метод (GET/POST) и полный URL</span></div>
+      <div class="item"><span class="n">2</span><span>Галка «через MITM» — запрос идёт через прокси</span></div>
+      <div class="item"><span class="n">3</span><span>Коллекции сохранённых запросов</span></div>
+      <div class="item"><span class="n">4</span><span>Консоль ответов сервера</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>10. Вкладка «Подмена»</h2>
+  <div class="fig">
+    <div class="fig-img"><img src="ProcNetMon-olympiad-slides/04-rewrite.png" alt="Подмена" /></div>
+    <div class="fig-leg">
+      <p class="cap"><b>Рисунок 6.</b> Правила rewrite.</p>
+      <div class="item"><span class="n">1</span><span>Список правил подмены — ядро пентеста протокола</span></div>
+      <div class="item"><span class="n">2</span><span>Меняем запрос к серверу или ответ клиенту</span></div>
+      <div class="item"><span class="n">3</span><span>Действие: replace / json / drop — проверка гипотезы</span></div>
+      <div class="item"><span class="n">4</span><span>Пример: подставить поле в JSON и смотреть реакцию игры</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>11. Порядок демонстрации (5–7 минут)</h2>
+  <ol class="steps">
+    <li>Запустить ProcNetMon → «Запустить» в loader (API + прокси).</li>
+    <li>Запустить игру/клиент через монитор с HTTP_PROXY или прицепить PID.</li>
+    <li>Установить Lab CA → выполнить действие в игре → поймать обмен во «Трафик».</li>
+    <li>Сформулировать гипотезу (например, клиент доверяет полю в ответе).</li>
+    <li>«Подмена» / API Client: изменить запрос или ответ и проверить поведение.</li>
+    <li>Зафиксировать уязвимость в сессии / case-pack; на стенде game_lab показать тот же цикл локально.</li>
+  </ol>
+  <div class="callout">
+    <p>Защита по регламенту: до 5 мин подготовка, 5–7 мин доклад, затем вопросы. Демонстрация — на своём клиенте или на Coin Forge (game_lab).</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>12. Результаты</h2>
+  <div class="panel">
+    <ul>
+      <li>достигнута исходная цель: подмена HTTP/HTTPS для анализа уязвимостей приложения;</li>
+      <li>есть контур пентеста клиента: монитор PID → MITM → rewrite → повтор запроса;</li>
+      <li>можно проверять типичные ошибки (доверие к клиенту, подмена JSON, повтор опасных запросов);</li>
+      <li>инструмент оформлен как программа 2.1.1 с обновлениями на procnetmon.xyz;</li>
+      <li>для защиты есть локальный стенд game_lab без чужих серверов.</li>
+    </ul>
+  </div>
+  <div class="callout">
+    <p><b>Этика:</b> пентест только своего приложения / учебного стенда или с разрешения владельца. Цель — найти дыру и закрыть её, а не атаковать чужие системы.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="thanks">
+    <div class="title-card">
+      <div class="badge">Защита проекта</div>
+      <h1>Спасибо за внимание</h1>
+      <p>Автор: Исаков Лев Романович, 9 «Б»</p>
+      <p>Муниципальный этап ВСОШ · 2025/2026</p>
+      <p class="muted" style="margin-top:0.8em">Готов ответить на вопросы жюри</p>
+    </div>
+    <p class="muted" style="margin-top:1em">← → или пробел — слайды · F — полный экран</p>
+  </div>
+</section>
+
+</div>
+<div class="footer">
+  <span>Исаков Л. Р. · ProcNetMon · ВСОШ МЭ</span>
+  <span id="pos">1</span>
+  <span>← → · пробел · F</span>
+</div>
+<script>
+  const slides = [...document.querySelectorAll(".slide")];
+  let i = 0;
+  let busy = false;
+  const pos = document.getElementById("pos");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function clearAnim(el) {
+    el.classList.remove("leave-left", "leave-right", "enter-from-right", "enter-from-left");
+  }
+
+  function show(n, dir) {
+    if (busy) return;
+    const next = (n + slides.length) % slides.length;
+    if (next === i) return;
+    const prev = slides[i];
+    const cur = slides[next];
+    const forward = dir === undefined ? next > i || (i === slides.length - 1 && next === 0) : dir > 0;
+    // wrap edge cases for direction when jumping Home/End
+    const goingForward = dir !== undefined ? dir > 0 : forward;
+
+    if (reduce) {
+      prev.classList.remove("on");
+      clearAnim(prev);
+      clearAnim(cur);
+      cur.classList.add("on");
+      i = next;
+      pos.textContent = (i + 1) + " / " + slides.length;
+      return;
+    }
+
+    busy = true;
+    clearAnim(prev);
+    clearAnim(cur);
+    prev.classList.add(goingForward ? "leave-left" : "leave-right");
+    prev.classList.remove("on");
+    cur.classList.add("on", goingForward ? "enter-from-right" : "enter-from-left");
+    i = next;
+    pos.textContent = (i + 1) + " / " + slides.length;
+
+    window.setTimeout(() => {
+      clearAnim(prev);
+      clearAnim(cur);
+      busy = false;
+    }, 420);
+  }
+
+  window.addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); show(i + 1, 1); }
+    if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); show(i - 1, -1); }
+    if (e.key === "Home") { e.preventDefault(); show(0, -1); }
+    if (e.key === "End") { e.preventDefault(); show(slides.length - 1, 1); }
+    if (e.key.toLowerCase() === "f") {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    }
+  });
+
+  let touchX = null;
+  window.addEventListener("touchstart", (e) => { touchX = e.changedTouches[0].screenX; }, { passive: true });
+  window.addEventListener("touchend", (e) => {
+    if (touchX == null) return;
+    const dx = e.changedTouches[0].screenX - touchX;
+    if (Math.abs(dx) > 48) show(i + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    touchX = null;
+  }, { passive: true });
+</script>
+</body>
+</html>

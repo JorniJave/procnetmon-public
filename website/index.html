@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="ProcNetMon — монитор сети одного процесса и MITM-лаборатория для Windows."
+    />
+    <title>ProcNetMon</title>
+    <link rel="icon" href="assets/app-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">К содержимому</a>
+
+    <header class="global-nav">
+      <div class="global-nav__inner">
+        <a class="global-nav__brand" href="#top" aria-label="ProcNetMon">
+          <img src="assets/app-icon.png" alt="" width="14" height="14" />
+        </a>
+        <nav class="global-nav__links" aria-label="Разделы">
+          <a href="#monitor">Монитор</a>
+          <a href="#mitm">MITM</a>
+          <a href="#capture">Пакеты</a>
+          <a href="#lab">Web Lab</a>
+          <a href="wiki.html">Wiki</a>
+          <a href="#download">Скачать</a>
+        </nav>
+        <a class="btn-buy global-nav__buy" href="#download">Скачать</a>
+        <button
+          class="nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label="Меню"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <a href="#monitor">Монитор</a>
+      <a href="#mitm">MITM</a>
+      <a href="#capture">Пакеты</a>
+      <a href="#lab">Web Lab</a>
+      <a href="wiki.html">Wiki</a>
+      <a class="btn-buy" href="#download">Скачать для Windows</a>
+    </div>
+
+    <div class="local-nav">
+      <div class="local-nav__inner">
+        <div class="local-nav__title">ProcNetMon</div>
+        <nav class="local-nav__links" aria-label="Продукт">
+          <a class="is-active" href="#top">Обзор</a>
+          <a href="#monitor">Модули</a>
+          <a href="wiki.html">Wiki</a>
+          <a href="#download">Скачать</a>
+        </nav>
+      </div>
+    </div>
+
+    <main id="main">
+      <section class="hero" id="top">
+        <div class="hero__lockup">
+          <img src="assets/app-icon.png" alt="" />
+          <span class="hero__name">ProcNetMon</span>
+          <span class="badge">New</span>
+        </div>
+        <h1 class="hero__headline">Один процесс. Вся сеть.</h1>
+        <p class="hero__sub">
+          Запуск exe, sniff, MITM HTTPS, rewrite, пентест и nmap — Web Lab закреплён в topbar.
+        </p>
+        <p class="hero__legal">
+          Только авторизованная лаборатория: своё ПО, свои стенды. Pentest и nmap — с разрешением владельца цели.
+          <a href="wiki.html#disclaimer">Ответственность</a>
+        </p>
+        <div class="hero__purchase">
+          <a class="btn-buy btn-buy--hero" href="#download">Скачать</a>
+          <p class="hero__price">Windows · MIT · v2.1</p>
+          <p class="hero__note">Process lab · MITM · sniff — not a Burp/Wireshark clone</p>
+        </div>
+        <div class="hero__stage" data-reveal>
+          <div
+            class="screen-stage"
+            data-tilt
+            data-rx="12"
+            data-ry="-18"
+            data-tilt-intensity="18"
+          >
+            <img
+              class="screen-stage__img"
+              src="assets/live/hero.png"
+              alt="ProcNetMon — полный экран монитора процесса"
+              width="1680"
+              height="1041"
+              decoding="async"
+              fetchpriority="high"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--carbon" id="monitor">
+        <div class="wrap">
+          <div data-reveal>
+            <p class="section__eyebrow">Монитор</p>
+            <h2 class="section__title">Слушай один процесс целиком</h2>
+            <p class="section__lead">
+              PID или .exe. TCP/UDP, хосты, DNS и дочерние процессы в одном кадре.
+            </p>
+          </div>
+          <div class="media media--story" data-reveal>
+            <div class="media__copy">
+              <p>
+                Live sniff, SSLKEYLOG и HTTP(S) MITM rewrite в одном столе.
+                Глубокий dissect — handoff в Wireshark; pinning не обходим.
+              </p>
+              <div class="metric">
+                127.0.0.1:8888
+                <span>MITM proxy · Lab CA</span>
+              </div>
+            </div>
+            <div class="media__visual">
+              <div
+                class="screen-stage screen-stage--side"
+                data-tilt
+                data-rx="8"
+                data-ry="14"
+                data-tilt-intensity="14"
+              >
+                <img
+                  class="screen-stage__img"
+                  src="assets/live/http.png"
+                  alt="MITM HTTP в ProcNetMon"
+                  width="1680"
+                  height="1041"
+                  decoding="async"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--black" id="mitm">
+        <div class="wrap">
+          <p class="section__eyebrow">MITM</p>
+          <h2 class="section__title">Крупный план трафика</h2>
+          <p class="section__lead">
+            Расшифровка, rewrite и очередь ответов. Цвет только там, где
+            сигналит действие.
+          </p>
+
+          <div class="closelook" data-closelook data-reveal>
+            <div class="chips" role="tablist" aria-label="Модули">
+              <button
+                class="chip is-active"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                data-src="assets/live/http.png"
+                data-title="HTTP / HTTPS MITM"
+                data-body="Пары запрос/ответ через Lab CA. JSON, Raw, Probe, Replay."
+              >
+                HTTP / HTTPS
+              </button>
+              <button
+                class="chip"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-src="assets/live/proxy.png"
+                data-title="Прокси и Lab CA"
+                data-body="Старт на :8888, сертификат, leaf/peer, sslkeys.log, Inject."
+              >
+                Прокси
+              </button>
+              <button
+                class="chip"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-src="assets/live/rules.png"
+                data-title="Правила Rewrite"
+                data-body="replace, regex, json, status, delay, drop. Hits по каждому правилу."
+              >
+                Правила
+              </button>
+              <button
+                class="chip"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-src="assets/live/postman.png"
+                data-title="API Client"
+                data-body="Коллекции, Send ×N, через MITM или браузерную сессию."
+              >
+                API Client
+              </button>
+            </div>
+            <div>
+              <div class="closelook__stage">
+                <div
+                  class="screen-stage"
+                  data-tilt
+                  data-rx="9"
+                  data-ry="-12"
+                  data-tilt-intensity="15"
+                >
+                  <img
+                    id="lookImg"
+                    class="screen-stage__img"
+                    src="assets/live/http.png"
+                    alt="HTTP / HTTPS MITM"
+                    width="1680"
+                    height="1041"
+                    decoding="async"
+                  />
+                </div>
+              </div>
+              <p class="closelook__cap">
+                <strong id="lookTitle">HTTP / HTTPS MITM</strong>
+                <span id="lookBody"
+                  >Пары запрос/ответ через Lab CA. JSON, Raw, Probe, Replay.</span
+                >
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--carbon" id="capture">
+        <div class="wrap">
+          <div data-reveal>
+            <p class="section__eyebrow">Захват</p>
+            <h2 class="section__title">Пакеты и файлы рядом</h2>
+            <p class="section__lead">
+              Display filters, hex, PCAP, Wireshark. И live-watch файлов с реестром.
+            </p>
+          </div>
+          <div class="dual" data-reveal>
+            <figure
+              class="screen-stage screen-stage--side"
+              data-tilt
+              data-rx="8"
+              data-ry="14"
+              data-tilt-intensity="12"
+            >
+              <img class="screen-stage__img" src="assets/live/packets.png" alt="Пакеты" width="1680" height="1041" decoding="async" />
+            </figure>
+            <figure
+              class="screen-stage screen-stage--side-alt"
+              data-tilt
+              data-rx="8"
+              data-ry="-14"
+              data-tilt-intensity="12"
+            >
+              <img class="screen-stage__img" src="assets/live/files.png" alt="Файлы Live" width="1680" height="1041" decoding="async" />
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--black" id="lab">
+        <div class="wrap">
+          <div data-reveal>
+            <p class="section__eyebrow">Web Lab</p>
+            <h2 class="section__title">Браузер под MITM</h2>
+            <p class="section__lead">
+              Network, пентест, nmap, DevTools. Тяни XHR прямо в API Client.
+            </p>
+          </div>
+          <div data-reveal style="perspective: 1600px; padding: 12px 0 32px">
+            <figure
+              class="screen-stage"
+              data-tilt
+              data-rx="10"
+              data-ry="-15"
+              data-tilt-intensity="14"
+            >
+              <img class="screen-stage__img" src="assets/live/web.png" alt="Web Lab" width="1680" height="1041" decoding="async" />
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--polar" id="agent">
+        <div class="wrap">
+          <p class="section__eyebrow">Agent</p>
+          <h2 class="section__title">Лаборатория из Cursor</h2>
+          <p class="section__lead">
+            MCP-мост, live state и снимок UI. Без ручного кликанья по каждой панели.
+          </p>
+          <div class="tiles" style="perspective: 900px">
+            <article class="tile">
+              <h3>MCP bridge</h3>
+              <p>
+                python -m pnm.mcp. HTTP, правила, сканы и действия агента из чата.
+              </p>
+              <a class="link-blue" href="wiki.html#agent">Смотреть в Wiki</a>
+            </article>
+            <article class="tile tile--warn">
+              <h3>Снятие ответственности</h3>
+              <p>
+                Разработчик не несёт ответственности, если вы используете ProcNetMon
+                во вредоносных, незаконных или неавторизованных целях. Инструмент
+                предназначен только для законной отладки своего ПО и lab-сценариев.
+              </p>
+              <a class="link-blue" href="wiki.html#disclaimer">Подробнее в Wiki</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--carbon" id="specs">
+        <div class="wrap">
+          <p class="section__eyebrow">Спецификация</p>
+          <h2 class="section__title">Технические данные</h2>
+          <div class="accordion" style="margin-top: 36px">
+            <details open>
+              <summary><span class="plus" aria-hidden="true"></span>Платформа</summary>
+              <div class="accordion__body">
+                Windows. Electron 33 + Python FastAPI на 127.0.0.1:8765. npcap /
+                pktmon, опционально Wireshark и nmap.
+              </div>
+            </details>
+            <details>
+              <summary><span class="plus" aria-hidden="true"></span>Модули</summary>
+              <div class="accordion__body">
+                6 разделов: Монитор, Трафик, Подмена, Запрос, Файлы, Ещё/Lab
+                (Web Lab, Proxy/CA, Agent, Стат, Потоки, Лог). Lab — 1–2 клика.
+              </div>
+            </details>
+            <details>
+              <summary><span class="plus" aria-hidden="true"></span>Rewrite</summary>
+              <div class="accordion__body">
+                replace, regex, json, status, delay, drop, file, pass.
+                rules.json в ProgramData\ProcNetMon.
+              </div>
+            </details>
+            <details>
+              <summary><span class="plus" aria-hidden="true"></span>Лицензия</summary>
+              <div class="accordion__body">MIT. Только NSIS Setup-установщик для Windows x64.</div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="download" id="download">
+        <h2>Скачать ProcNetMon</h2>
+        <p class="download__lead">Windows 2.0.3 · официальная сборка · API :8765 · Proxy :8888</p>
+        <a
+          class="btn-buy btn-buy--hero"
+          href="/api/v1/dl/setup"
+          >Скачать установщик (~80&nbsp;МБ)</a
+        >
+        <p class="download__meta">
+          <span>ProcNetMon-Setup-2.0.3.exe</span>
+          <span>~80 МБ</span>
+          <span>Windows x64</span>
+          <span>procnetmon.xyz</span>
+        </p>
+        <p class="download__meta">
+          Запасная прямая ссылка:
+          <a href="ProcNetMon-Setup-2.0.3.exe">ProcNetMon-Setup-2.0.3.exe</a>
+          · если не качает — ПКМ → «Сохранить ссылку как…»
+        </p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer__grid">
+        <div>
+          <h3>ProcNetMon</h3>
+          <p>
+            Монитор сети одного процесса и MITM-лаборатория для Windows.
+          </p>
+        </div>
+        <div>
+          <h3>Разделы</h3>
+          <ul>
+            <li><a href="#monitor">Монитор</a></li>
+            <li><a href="#mitm">MITM</a></li>
+            <li><a href="wiki.html">Wiki</a></li>
+            <li><a href="#download">Скачать</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Заметки</h3>
+          <ul>
+            <li>Только Windows</li>
+            <li>Admin для pktmon</li>
+            <li>Авторизованный тест</li>
+            <li><a href="wiki.html#disclaimer">Lab only</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer__legal">
+        Copyright © ProcNetMon. MIT License. Разработчик не отвечает за незаконное
+        использование. Презентация в стиле midnight product stage. Не связана с Apple Inc.
+      </p>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
